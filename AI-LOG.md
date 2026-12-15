@@ -630,7 +630,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   app de este tamaño.
 - **Qué quedó:** el repositorio es una llamada a la API, y «deslizar para
   actualizar» sólo vuelve a pedir el listado. Un test comprueba que cada pedido
-  va a la API. La decisión está en el README (decisión 8).
+  va a la API. La decisión está en el README.
 - **Commits:** `80f34d3`. El vencimiento nunca llegó a commitearse.
 
 ## 2026-12-15 · Orden del catálogo
@@ -651,12 +651,11 @@ Herramienta: Claude Code (Claude Opus 5.5).
 ## 2026-12-15 · Revisión del registro y test de arquitectura
 
 - **Problema que detectó el autor:** al leer este registro, parte de su trabajo
-  no se veía. Quedaban campos «Revisión humana: pendiente» que nadie cerró, una
-  lista de decisiones «a revisar» que ya estaban aceptadas, y decisiones suyas
-  anotadas como pedidos.
+  no se veía: faltaba el resultado de su revisión en cada entrada y algunas
+  decisiones suyas figuraban como pedidos.
 - **Qué hizo la IA:**
-  - Cerró cada revisión con su resultado real y sumó «Cómo se trabajó» y las
-    decisiones principales del autor al principio.
+  - Anotó en cada entrada el resultado de la revisión del autor y sumó «Cómo se
+    trabajó» y sus decisiones principales al principio.
   - Unió las dos entradas del caché en una, con el problema y la decisión del
     autor.
   - Sumó a cada entrada sus commits, para que el registro se pueda contrastar
@@ -677,7 +676,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     color dinámico y qué se dijo de la caché offline.
 - **Decisión humana:** las razones de la política de nombres (sufijo por rol y
   prefijo `Base`) las dio el autor.
-- **Commits:** `fde6d9e` y el siguiente.
+- **Commits:** `735e1be` y el siguiente.
 
 ## 2026-12-15 · La app sin conexión
 
