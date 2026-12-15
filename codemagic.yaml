@@ -11,8 +11,8 @@
 workflows:
   android-release:
     name: Android release
-    # Linux: alcanza para una app sólo Android y tiene menos cola que las Mac.
-    instance_type: linux_x2
+    # La Mac M2 es la única máquina del plan gratuito (Linux es de los planes pagos).
+    instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
       android_signing:
