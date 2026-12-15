@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.cart.presentation.cart.component
+package dev.exequiel.catalog.feature.cart.presentation.ui.cart.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +31,7 @@ import dev.exequiel.catalog.core.presentation.BaseQuantityStepper
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
-import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
+import dev.exequiel.catalog.feature.cart.presentation.ui.CartPreviewData
 
 @Composable
 fun CartItemRow(

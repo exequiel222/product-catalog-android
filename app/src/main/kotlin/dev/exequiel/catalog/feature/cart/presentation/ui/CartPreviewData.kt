@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.cart.presentation
+package dev.exequiel.catalog.feature.cart.presentation.ui
 
 import dev.exequiel.catalog.core.domain.model.CurrencyModel
 import dev.exequiel.catalog.core.domain.model.MoneyModel

@@ -2,7 +2,7 @@ package dev.exequiel.catalog.feature.splash.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import dev.exequiel.catalog.feature.splash.presentation.splash.SplashRoute
+import dev.exequiel.catalog.feature.splash.presentation.ui.splash.SplashRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

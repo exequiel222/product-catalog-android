@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.component
+package dev.exequiel.catalog.feature.catalog.presentation.ui.component
 
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 

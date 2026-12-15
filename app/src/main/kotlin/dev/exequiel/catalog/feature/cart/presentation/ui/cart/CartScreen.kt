@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.cart.presentation.cart
+package dev.exequiel.catalog.feature.cart.presentation.ui.cart
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,9 +29,11 @@ import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.dataOrNull
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.feature.cart.domain.model.CartModel
-import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
-import dev.exequiel.catalog.feature.cart.presentation.cart.component.CartItemRow
-import dev.exequiel.catalog.feature.cart.presentation.cart.component.CartSummary
+import dev.exequiel.catalog.feature.cart.presentation.cart.CartIntent
+import dev.exequiel.catalog.feature.cart.presentation.cart.CartState
+import dev.exequiel.catalog.feature.cart.presentation.ui.CartPreviewData
+import dev.exequiel.catalog.feature.cart.presentation.ui.cart.component.CartItemRow
+import dev.exequiel.catalog.feature.cart.presentation.ui.cart.component.CartSummary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

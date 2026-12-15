@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.catalog
+package dev.exequiel.catalog.feature.catalog.presentation.ui.catalog
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,14 +28,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
-import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
+import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
-import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
-import dev.exequiel.catalog.feature.catalog.presentation.catalog.component.CategoryFilterRow
-import dev.exequiel.catalog.feature.catalog.presentation.catalog.component.NoResultsView
-import dev.exequiel.catalog.feature.catalog.presentation.catalog.component.SearchField
-import dev.exequiel.catalog.feature.catalog.presentation.component.ProductCard
+import dev.exequiel.catalog.feature.catalog.presentation.catalog.CatalogIntent
+import dev.exequiel.catalog.feature.catalog.presentation.catalog.CatalogState
+import dev.exequiel.catalog.feature.catalog.presentation.ui.CatalogPreviewData
+import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.CategoryFilterRow
+import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.NoResultsView
+import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.SearchField
+import dev.exequiel.catalog.feature.catalog.presentation.ui.component.ProductCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

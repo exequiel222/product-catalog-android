@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.catalog.component
+package dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
-import dev.exequiel.catalog.feature.catalog.presentation.component.displayName
+import dev.exequiel.catalog.feature.catalog.presentation.ui.component.displayName
 
 /** «Todas» más una opción por categoría. Se elige una sola a la vez. */
 @OptIn(ExperimentalMaterial3Api::class)

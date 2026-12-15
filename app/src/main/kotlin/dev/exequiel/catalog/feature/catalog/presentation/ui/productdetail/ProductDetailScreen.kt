@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.productdetail
+package dev.exequiel.catalog.feature.catalog.presentation.ui.productdetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,13 +28,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.exequiel.catalog.R
-import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
+import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
-import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
-import dev.exequiel.catalog.feature.catalog.presentation.component.displayName
+import dev.exequiel.catalog.feature.catalog.presentation.productdetail.ProductDetailIntent
+import dev.exequiel.catalog.feature.catalog.presentation.productdetail.ProductDetailState
+import dev.exequiel.catalog.feature.catalog.presentation.ui.CatalogPreviewData
+import dev.exequiel.catalog.feature.catalog.presentation.ui.component.displayName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

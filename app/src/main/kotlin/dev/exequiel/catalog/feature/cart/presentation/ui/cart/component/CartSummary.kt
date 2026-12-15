@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.cart.presentation.cart.component
+package dev.exequiel.catalog.feature.cart.presentation.ui.cart.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,7 +20,7 @@ import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.cart.domain.model.CartModel
-import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
+import dev.exequiel.catalog.feature.cart.presentation.ui.CartPreviewData
 
 /** La barra de abajo: cuántas unidades hay y cuánto suman. */
 @Composable

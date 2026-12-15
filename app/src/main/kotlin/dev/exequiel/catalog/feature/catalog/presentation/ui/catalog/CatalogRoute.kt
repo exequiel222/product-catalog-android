@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.cart.presentation.cart
+package dev.exequiel.catalog.feature.catalog.presentation.ui.catalog
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -9,15 +9,17 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.exequiel.catalog.core.presentation.BaseObserveEffects
 import dev.exequiel.catalog.core.presentation.messageRes
-import dev.exequiel.catalog.feature.cart.navigation.CartRouter
+import dev.exequiel.catalog.feature.catalog.navigation.CatalogRouter
+import dev.exequiel.catalog.feature.catalog.presentation.catalog.CatalogEffect
+import dev.exequiel.catalog.feature.catalog.presentation.catalog.CatalogViewModel
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Conecta el ViewModel con la pantalla y traduce los efectos a navegación y mensajes. */
 @Composable
-fun CartRoute(
-    router: CartRouter,
-    viewModel: CartViewModel = koinViewModel(),
+fun CatalogRoute(
+    router: CatalogRouter,
+    viewModel: CatalogViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -26,14 +28,15 @@ fun CartRoute(
 
     BaseObserveEffects(viewModel.effects) { effect ->
         when (effect) {
-            CartEffect.GoBack -> router.goBack()
+            is CatalogEffect.OpenProductDetail -> router.openProductDetail(effect.productId)
+            CatalogEffect.OpenCart -> router.openCart()
             // En su propia corrutina: showSnackbar espera a que el mensaje se vaya, y
             // los efectos que vengan detrás no tienen que esperarlo.
-            is CartEffect.ShowError -> scope.launch {
+            is CatalogEffect.ShowError -> scope.launch {
                 snackbarHostState.showSnackbar(resources.getString(effect.error.messageRes()))
             }
         }
     }
 
-    CartScreen(state = state, onIntent = viewModel::onIntent, snackbarHostState = snackbarHostState)
+    CatalogScreen(state = state, onIntent = viewModel::onIntent, snackbarHostState = snackbarHostState)
 }

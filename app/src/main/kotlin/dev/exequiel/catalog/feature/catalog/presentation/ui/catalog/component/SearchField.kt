@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.catalog.component
+package dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions

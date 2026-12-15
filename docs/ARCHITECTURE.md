@@ -40,8 +40,11 @@ feature/<feature>/
 │  ├─ mapper/       XMappers.kt
 │  └─ XRepositoryImpl.kt
 ├─ presentation/
-│  ├─ <pantalla>/   XContract, XReducer, XViewModel, XRoute, XScreen, component/
-│  └─ component/    componentes que comparten las pantallas de la feature
+│  ├─ <pantalla>/       XContract, XReducer, XViewModel: el estado, sin Compose
+│  └─ ui/               todo lo de Compose
+│     ├─ <pantalla>/    XRoute, XScreen, component/
+│     ├─ component/     componentes que comparten las pantallas de la feature
+│     └─ XPreviewData   datos de ejemplo para las previews
 ├─ navigation/      XNavigation.kt: destinos, router y registro en el grafo
 └─ di/              xModule
 
@@ -52,7 +55,11 @@ database/           AppDatabase (Room): registra las entidades y los DAOs de cad
 Una feature tiene sólo las capas que usa: `exchangerate` no tiene pantallas
 (sólo `domain`, `data` y `di`) y la usa el catálogo a través de su dominio;
 `splash` es sólo una pantalla, sin ViewModel, porque no tiene estado ni acciones
-del usuario: su `XRoute` espera y llama al router.
+del usuario: su `XRoute` espera y llama al router, y por eso sólo tiene `ui/`.
+
+Compose vive sólo en `presentation/ui`. Lo que queda afuera (contrato, reducer y
+ViewModel) se testea con JUnit sin tocar la UI, y una pantalla nueva se puede
+rediseñar entera sin abrir su lógica.
 
 ## Reglas de dependencia
 
@@ -204,7 +211,8 @@ Una acción se puede seguir de punta a punta con el buscador del IDE:
 1. `domain/model`, con tests de su lógica.
 2. `domain/repository` (interfaz) y `domain/usecase`.
 3. `data`: `XApi`, `XDto` (y `XEntity` + `XDao` si persiste), `XMappers` y `XRepositoryImpl`.
-4. `presentation/<pantalla>`: `XContract` → `XReducer` → `XViewModel` → `XScreen` (con preview) → `XRoute`.
+4. `presentation/<pantalla>`: `XContract` → `XReducer` → `XViewModel`; después
+   `presentation/ui/<pantalla>`: `XScreen` (con preview) → `XRoute`.
 5. `navigation`: destinos, `XRouter` y `xDestinations`. Implementar el router en
    `AppRouter` y registrar la feature en `AppNavHost`.
 6. `di`: `xModule`, registrado en `ProductCatalogApplication`.

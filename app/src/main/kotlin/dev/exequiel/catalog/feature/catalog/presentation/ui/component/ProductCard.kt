@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.component
+package dev.exequiel.catalog.feature.catalog.presentation.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +35,7 @@ import dev.exequiel.catalog.core.presentation.BaseQuantityStepper
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
-import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
+import dev.exequiel.catalog.feature.catalog.presentation.ui.CatalogPreviewData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

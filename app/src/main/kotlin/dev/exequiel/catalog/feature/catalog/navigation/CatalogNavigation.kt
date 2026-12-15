@@ -2,8 +2,8 @@ package dev.exequiel.catalog.feature.catalog.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import dev.exequiel.catalog.feature.catalog.presentation.catalog.CatalogRoute
-import dev.exequiel.catalog.feature.catalog.presentation.productdetail.ProductDetailRoute
+import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.CatalogRoute
+import dev.exequiel.catalog.feature.catalog.presentation.ui.productdetail.ProductDetailRoute
 import kotlinx.serialization.Serializable
 
 @Serializable

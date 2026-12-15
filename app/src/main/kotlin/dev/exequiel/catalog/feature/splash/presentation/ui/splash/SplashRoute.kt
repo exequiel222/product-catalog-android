@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.splash.presentation.splash
+package dev.exequiel.catalog.feature.splash.presentation.ui.splash
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

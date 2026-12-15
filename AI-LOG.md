@@ -242,3 +242,16 @@ Herramienta: Claude Code (Claude Opus 5.5).
   `ProductFilterModel`, `CartModel`, `CartItemModel`, `ExchangeRateModel`,
   `MoneyModel` y `CurrencyModel`, con sus archivos y sus tests. Actualizó la
   política de nombres, que pedía sustantivos sin sufijo.
+
+## 2026-12-15 · Paquete `ui` para Compose
+
+- **Pedido:** que cada feature tenga un paquete `ui` con todos los archivos de
+  Compose y los componentes.
+- **Qué hizo la IA:** en `catalog`, `cart` y `splash`, movió las `XRoute`, las
+  `XScreen`, sus `component/`, los componentes compartidos y los datos de preview
+  a `presentation/ui/`. En `presentation/<pantalla>` quedan el contrato, el
+  reducer y el ViewModel, que no usan Compose. `core/presentation` no cambió: no
+  es una feature. Actualizó la estructura y el checklist de ARCHITECTURE.
+- **Decisión:** un solo `ui` por feature, con una carpeta por pantalla adentro, en
+  lugar de un `ui` dentro de cada pantalla: así todo lo visual de la feature está
+  en un lugar y los componentes compartidos tienen dónde ir.
