@@ -1,5 +1,6 @@
 package dev.exequiel.catalog.core.data
 
+import dev.exequiel.catalog.core.data.network.safeCall
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.AppException
 import kotlinx.coroutines.test.runTest

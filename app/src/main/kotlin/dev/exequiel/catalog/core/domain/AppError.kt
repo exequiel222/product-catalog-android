@@ -17,7 +17,7 @@ sealed interface AppError {
 
     data class Server(val code: Int) : AppError
 
-    /** Lo que no se esperaba. Es el único caso que indica un bug. */
+    /** Lo que no se esperaba. Es el único caso que indica un bug. Algo salió mal */
     data class Unknown(val cause: Throwable) : AppError
 }
 

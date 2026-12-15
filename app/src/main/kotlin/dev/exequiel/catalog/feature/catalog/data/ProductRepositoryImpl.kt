@@ -1,6 +1,6 @@
 package dev.exequiel.catalog.feature.catalog.data
 
-import dev.exequiel.catalog.core.data.safeCall
+import dev.exequiel.catalog.core.data.network.safeCall
 import dev.exequiel.catalog.feature.catalog.data.mapper.toDomain
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductDto
