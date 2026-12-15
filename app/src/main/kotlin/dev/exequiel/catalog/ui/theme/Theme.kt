@@ -23,7 +23,7 @@ private val LightColorScheme = lightColorScheme(
 )
 
 @Composable
-fun ProductCatalogTheme(
+fun CatalogTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Material You (Android 12+). En versiones previas cae a la paleta fija.
     dynamicColor: Boolean = true,

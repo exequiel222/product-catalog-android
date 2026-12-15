@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Product Catalog</string>
+    <string name="test_screen_message">Proyecto base funcionando</string>
 </resources>
