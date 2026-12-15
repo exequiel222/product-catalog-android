@@ -41,4 +41,15 @@ class FlowUseCaseTest {
         val failure = results.single()
         assertTrue(failure is DataResult.Failure && failure.error is AppError.Unknown)
     }
+
+    @Test
+    fun `an exception while building the flow is emitted as a Failure`() = runTest {
+        val useCase = object : FlowUseCase<Unit, Int>() {
+            override fun execute(params: Unit): Flow<Int> = throw AppException(AppError.NotFound)
+        }
+
+        val results = useCase().toList()
+
+        assertEquals(listOf(DataResult.Failure(AppError.NotFound)), results)
+    }
 }
