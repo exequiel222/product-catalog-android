@@ -27,6 +27,7 @@
     <!-- Catálogo -->
     <string name="catalog_title">Catálogo</string>
     <string name="catalog_search_placeholder">Buscar productos</string>
+    <string name="catalog_clear_search">Borrar la búsqueda</string>
     <string name="catalog_category_all">Todas</string>
     <string name="catalog_empty_message">Todavía no hay productos.</string>
     <string name="catalog_no_results_message">Ningún producto coincide con tu búsqueda.</string>
@@ -42,10 +43,12 @@
     <string name="product_detail_title">Detalle</string>
     <string name="product_detail_add_to_cart">Agregar al carrito</string>
     <string name="product_detail_in_cart">En el carrito</string>
+    <string name="product_detail_description">Descripción</string>
 
     <!-- Carrito -->
     <string name="cart_title">Carrito</string>
     <string name="cart_empty_message">Tu carrito está vacío.</string>
+    <string name="cart_empty_action">Ver productos</string>
     <string name="cart_clear">Vaciar</string>
     <string name="cart_clear_dialog_title">¿Vaciar el carrito?</string>
     <string name="cart_clear_dialog_message">Se van a quitar todos los productos.</string>
@@ -56,4 +59,5 @@
         <item quantity="one">%d producto</item>
         <item quantity="other">%d productos</item>
     </plurals>
+
 </resources>

@@ -1,11 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Colores de marca de Conexa: los usan el splash del sistema y la presentación. -->
-    <color name="conexa_navy">#FF1E212D</color>
+    <!--
+        Paleta de la app: los roles de Material 3, generados por tonos (L*) a partir
+        de los colores de Conexa. Primario: el cian; terciario: el violeta; neutros:
+        el azul marino. La variante oscura está en values-night con los mismos
+        nombres. Es la única fuente de color: la leen el tema de Compose, el splash
+        del sistema y el fondo de la ventana.
+    -->
+    <color name="md_primary">#FF00677E</color>
+    <color name="md_on_primary">#FFFFFFFF</color>
+    <color name="md_primary_container">#FFB4EBFF</color>
+    <color name="md_on_primary_container">#FF001F28</color>
+    <color name="md_secondary">#FF41636F</color>
+    <color name="md_on_secondary">#FFFFFFFF</color>
+    <color name="md_secondary_container">#FFC4E8F6</color>
+    <color name="md_on_secondary_container">#FF001F28</color>
+    <color name="md_tertiary">#FF764C98</color>
+    <color name="md_on_tertiary">#FFFFFFFF</color>
+    <color name="md_tertiary_container">#FFF0DBFF</color>
+    <color name="md_on_tertiary_container">#FF2A054C</color>
+    <color name="md_error">#FFB72220</color>
+    <color name="md_on_error">#FFFFFFFF</color>
+    <color name="md_error_container">#FFFFDAD3</color>
+    <color name="md_on_error_container">#FF3A0B00</color>
+    <color name="md_background">#FFF8F9FF</color>
+    <color name="md_on_background">#FF1A1B21</color>
+    <color name="md_surface">#FFF8F9FF</color>
+    <color name="md_on_surface">#FF1A1B21</color>
+    <color name="md_surface_variant">#FFDFE2F3</color>
+    <color name="md_on_surface_variant">#FF434654</color>
+    <color name="md_outline">#FF737686</color>
+    <color name="md_outline_variant">#FFC3C6D6</color>
+    <color name="md_scrim">#FF000000</color>
+    <color name="md_inverse_surface">#FF2F3036</color>
+    <color name="md_inverse_on_surface">#FFEFF0F8</color>
+    <color name="md_inverse_primary">#FF40D7FF</color>
+    <color name="md_surface_dim">#FFD8DAE1</color>
+    <color name="md_surface_bright">#FFF8F9FF</color>
+    <color name="md_surface_container_lowest">#FFFFFFFF</color>
+    <color name="md_surface_container_low">#FFF2F3FB</color>
+    <color name="md_surface_container">#FFECEDF5</color>
+    <color name="md_surface_container_high">#FFE6E8EF</color>
+    <color name="md_surface_container_highest">#FFE1E2EA</color>
+
+    <!-- Las fotos de FakeStore son de producto sobre blanco: van sobre blanco en los dos modos. -->
+    <color name="product_image_background">#FFFFFFFF</color>
+
+    <!-- Colores de marca de Conexa: el filete de la presentación. -->
     <color name="conexa_cyan">#FF00CBF5</color>
     <color name="conexa_purple">#FFC076FF</color>
 
-    <!-- Splash en modo claro; el oscuro está en values-night. -->
-    <color name="splash_background">#FFFFFFFF</color>
-    <color name="splash_logo">@color/conexa_navy</color>
+    <!-- El splash usa la superficie de la paleta, así el paso a la app no se nota. -->
+    <color name="splash_background">@color/md_surface</color>
+    <color name="splash_logo">@color/md_on_surface</color>
 </resources>

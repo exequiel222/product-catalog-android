@@ -7,17 +7,23 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +39,7 @@ import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.Ca
 import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.NoResultsView
 import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.SearchField
 import dev.exequiel.catalog.feature.catalog.presentation.ui.component.ProductCard
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,8 +49,18 @@ fun CatalogScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    // La barra superior se tiñe cuando la grilla pasa por debajo, como pide Material.
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val gridState = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    // Con otro filtro la grilla vuelve arriba: si no, se vería la mitad de otra lista.
+    // Se hace al cambiar el filtro y no al componer, así volver del detalle conserva la posición.
+    val onFilterIntent: (CatalogIntent) -> Unit = { intent ->
+        onIntent(intent)
+        scope.launch { gridState.scrollToItem(0) }
+    }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.catalog_title)) },
@@ -53,6 +70,7 @@ fun CatalogScreen(
                         onClick = { onIntent(CatalogIntent.CartClicked) },
                     )
                 },
+                scrollBehavior = scrollBehavior,
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -70,33 +88,38 @@ fun CatalogScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 SearchField(
                     query = state.filter.query,
-                    onQueryChange = { onIntent(CatalogIntent.QueryChanged(it)) },
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    onQueryChange = { onFilterIntent(CatalogIntent.QueryChanged(it)) },
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 )
                 CategoryFilterRow(
                     categories = state.categories,
                     selectedCategory = state.filter.category,
-                    onCategorySelect = { onIntent(CatalogIntent.CategorySelected(it)) },
+                    onCategorySelect = { onFilterIntent(CatalogIntent.CategorySelected(it)) },
                 )
                 if (state.hasNoResults) {
-                    NoResultsView(onClearFiltersClick = { onIntent(CatalogIntent.ClearFiltersClicked) })
+                    NoResultsView(onClearFiltersClick = { onFilterIntent(CatalogIntent.ClearFiltersClicked) })
                 } else {
-                    ProductList(state = state, onIntent = onIntent)
+                    ProductGrid(state = state, gridState = gridState, onIntent = onIntent)
                 }
             }
         }
     }
 }
 
+/** Dos columnas en un teléfono y más en pantallas anchas: cada tarjeta mide al menos 160 dp. */
 @Composable
-private fun ProductList(
+private fun ProductGrid(
     state: CatalogState,
+    gridState: LazyGridState,
     onIntent: (CatalogIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 160.dp),
+        state = gridState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         items(state.visibleProducts, key = { it.id }) { product ->

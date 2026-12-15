@@ -2,20 +2,22 @@ package dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 
 /** «Todas» más una opción por categoría. Se elige una sola a la vez. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryFilterRow(
     categories: List<CategoryModel>,
@@ -29,18 +31,39 @@ fun CategoryFilterRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "all") {
-            FilterChip(
+            CategoryChip(
+                label = stringResource(R.string.catalog_category_all),
                 selected = selectedCategory == null,
                 onClick = { onCategorySelect(null) },
-                label = { Text(stringResource(R.string.catalog_category_all)) },
             )
         }
         items(categories, key = { it.name }) { category ->
-            FilterChip(
+            CategoryChip(
+                label = category.displayName,
                 selected = category == selectedCategory,
                 onClick = { onCategorySelect(category) },
-                label = { Text(category.displayName) },
             )
         }
     }
+}
+
+/** El chip seleccionado lleva el check, como pide Material para los filtros. */
+@Composable
+private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = if (selected) {
+            {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                )
+            }
+        } else {
+            null
+        },
+    )
 }

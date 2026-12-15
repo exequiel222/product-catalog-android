@@ -2,12 +2,11 @@ package dev.exequiel.catalog.feature.cart.presentation.ui.cart.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,17 +24,17 @@ import dev.exequiel.catalog.feature.cart.presentation.ui.CartPreviewData
 /** La barra de abajo: cuántas unidades hay y cuánto suman. */
 @Composable
 fun CartSummary(cart: CartModel, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 3.dp) {
+    // BottomAppBar ya trae el color, el alto y el margen de la barra de navegación.
+    BottomAppBar(modifier = modifier, contentPadding = PaddingValues(horizontal = 16.dp)) {
         Row(
-            modifier = Modifier
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
                 text = pluralStringResource(R.plurals.cart_item_count, cart.totalQuantity, cart.totalQuantity),
                 style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Column(horizontalAlignment = Alignment.End) {
                 Text(
@@ -46,7 +45,6 @@ fun CartSummary(cart: CartModel, modifier: Modifier = Modifier) {
                 Text(
                     text = cart.total.toDisplayText(),
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }

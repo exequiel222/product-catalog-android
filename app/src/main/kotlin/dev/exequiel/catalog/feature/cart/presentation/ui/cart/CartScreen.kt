@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -16,9 +17,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,11 +46,14 @@ fun CartScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    // La barra superior se tiñe cuando la lista pasa por debajo, como pide Material.
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.cart_title)) },
+                scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     IconButton(onClick = { onIntent(CartIntent.BackClicked) }) {
                         Icon(
@@ -72,6 +78,13 @@ fun CartScreen(
             state = state.cart,
             onRetry = { onIntent(CartIntent.RetryClicked) },
             emptyMessage = stringResource(R.string.cart_empty_message),
+            emptyIcon = R.drawable.ic_shopping_cart,
+            // Un carrito vacío no es un callejón sin salida: lleva de vuelta a los productos.
+            emptyAction = {
+                FilledTonalButton(onClick = { onIntent(CartIntent.BackClicked) }) {
+                    Text(stringResource(R.string.cart_empty_action))
+                }
+            },
             modifier = Modifier.padding(padding),
         ) { cart ->
             CartItemList(cart = cart, onIntent = onIntent)

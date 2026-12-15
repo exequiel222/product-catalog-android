@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">@color/conexa_navy</color>
-    <color name="splash_logo">#FFFFFFFF</color>
+    <!-- La paleta en modo oscuro: mismos roles que en values/colors.xml. -->
+    <color name="md_primary">#FF40D7FF</color>
+    <color name="md_on_primary">#FF003543</color>
+    <color name="md_primary_container">#FF004E5F</color>
+    <color name="md_on_primary_container">#FFB4EBFF</color>
+    <color name="md_secondary">#FFA8CCDA</color>
+    <color name="md_on_secondary">#FF0F3540</color>
+    <color name="md_secondary_container">#FF294B57</color>
+    <color name="md_on_secondary_container">#FFC4E8F6</color>
+    <color name="md_tertiary">#FFE0B6FF</color>
+    <color name="md_on_tertiary">#FF431D64</color>
+    <color name="md_tertiary_container">#FF5C347E</color>
+    <color name="md_on_tertiary_container">#FFF0DBFF</color>
+    <color name="md_error">#FFFFB4A6</color>
+    <color name="md_on_error">#FF690003</color>
+    <color name="md_error_container">#FF93000F</color>
+    <color name="md_on_error_container">#FFFFDAD3</color>
+    <color name="md_background">#FF121319</color>
+    <color name="md_on_background">#FFE1E2EA</color>
+    <color name="md_surface">#FF121319</color>
+    <color name="md_on_surface">#FFE1E2EA</color>
+    <color name="md_surface_variant">#FF434654</color>
+    <color name="md_on_surface_variant">#FFC3C6D6</color>
+    <color name="md_outline">#FF8D90A0</color>
+    <color name="md_outline_variant">#FF434654</color>
+    <color name="md_scrim">#FF000000</color>
+    <color name="md_inverse_surface">#FFE1E2EA</color>
+    <color name="md_inverse_on_surface">#FF2F3036</color>
+    <color name="md_inverse_primary">#FF00677E</color>
+    <color name="md_surface_dim">#FF121319</color>
+    <color name="md_surface_bright">#FF38393F</color>
+    <color name="md_surface_container_lowest">#FF0D0E15</color>
+    <color name="md_surface_container_low">#FF1A1B21</color>
+    <color name="md_surface_container">#FF1E1F25</color>
+    <color name="md_surface_container_high">#FF292A2F</color>
+    <color name="md_surface_container_highest">#FF33343A</color>
 </resources>

@@ -8,17 +8,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,6 +28,7 @@ import coil3.compose.AsyncImage
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.BaseQuantityStepper
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
+import dev.exequiel.catalog.core.presentation.theme.productImageBackground
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
 import dev.exequiel.catalog.feature.cart.presentation.ui.CartPreviewData
@@ -42,21 +42,24 @@ fun CartItemRow(
     modifier: Modifier = Modifier,
 ) {
     val product = item.product
-    Card(modifier = modifier.fillMaxWidth()) {
+    OutlinedCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+    ) {
         Row(
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Las fotos son de producto sobre fondo blanco: el blanco evita bordes raros en modo oscuro.
+            // Las fotos son de producto sobre blanco: el tema les da ese fondo en los dos modos.
             AsyncImage(
                 model = product.imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White)
-                    .padding(4.dp),
+                    .size(72.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.productImageBackground)
+                    .padding(6.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -73,6 +76,7 @@ fun CartItemRow(
                         Icon(
                             painter = painterResource(R.drawable.ic_delete),
                             contentDescription = stringResource(R.string.cart_delete_item_description, product.title),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -85,7 +89,6 @@ fun CartItemRow(
                     Text(
                         text = item.subtotal.toDisplayText(),
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.weight(1f))
                     BaseQuantityStepper(

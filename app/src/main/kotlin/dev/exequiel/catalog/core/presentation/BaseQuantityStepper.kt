@@ -56,6 +56,6 @@ fun BaseQuantityStepper(
 @Composable
 private fun BaseQuantityStepperPreview() {
     CatalogTheme {
-        BaseQuantityStepper(quantity = 2, itemName = "Anillo", onDecreaseClick = {}, onIncreaseClick = {})
+        BaseQuantityStepper(quantity = 2, itemName = stringResource(R.string.app_name), onDecreaseClick = {}, onIncreaseClick = {})
     }
 }
