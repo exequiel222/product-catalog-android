@@ -75,9 +75,23 @@ Cobertura con Jacoco; el reporte HTML queda en `app/build/reports/coverage/`:
 ./gradlew createDebugAndroidTestCoverageReport
 ```
 
-Son 107 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
+Son 111 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
 lógica (dominio, datos, ViewModels y reducers). La UI de Compose y la
 navegación no tienen tests.
+
+### Release y CI
+
+El APK de release (con R8) se arma en [Codemagic](https://codemagic.io) con
+`codemagic.yaml`: un tag `v*` corre los tests unitarios y, si pasan, arma el APK
+firmado. El tag da el `versionName` y el número de build da el `versionCode`. El
+keystore vive en Codemagic, nunca en el repo.
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+En local, `./gradlew assembleRelease` firma con la clave de debug, para probar
+el release en un teléfono.
 
 ## Arquitectura elegida
 
@@ -230,7 +244,7 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 - [ ] Caché offline del listado: hoy, sin conexión, el carrito y la cotización
       quedan guardados, pero el listado y el carrito no se pueden ver
 - [ ] Ordenamiento del listado
-- [ ] CI y APK de release
+- [x] CI y APK de release en Codemagic
 
 ## Marca
 

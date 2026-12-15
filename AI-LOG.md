@@ -496,3 +496,17 @@ Herramienta: Claude Code (Claude Opus 5.5).
     anterior y muestra el error.
   - Verificó en el teléfono el cambio en vivo, que se recuerda al reabrir la
     app (el splash ya sale en inglés y oscuro), y dejó el teléfono como estaba.
+
+## 2026-12-15 · Release en Codemagic
+
+- **Pedido:** configurar Codemagic para lanzar el release.
+- **Qué hizo la IA:**
+  - Compiló por primera vez el release con R8 y lo recorrió entero en el
+    teléfono (catálogo, detalle, carrito y menú) sin errores: Retrofit y
+    kotlinx.serialization traen sus propias reglas.
+  - Sumó la firma de release desde las variables que inyecta Codemagic (en
+    local firma con la clave de debug) y la versión desde el tag y el número de
+    build.
+  - Escribió `codemagic.yaml`: un tag `v*` corre los tests y arma el APK.
+  - El keystore lo creó y lo subió a Codemagic el autor: las contraseñas no
+    pasan por la IA.

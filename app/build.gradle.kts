@@ -6,6 +6,15 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// En Codemagic, el número de build y el tag (v1.2.0) dan la versión; en local
+// quedan los valores por defecto.
+val ciBuildNumber = providers.environmentVariable("BUILD_NUMBER").map(String::toInt)
+val ciVersionName = providers.environmentVariable("CM_TAG").map { it.removePrefix("v") }
+
+// Codemagic deja el keystore de release y sus datos en estas variables (ver
+// codemagic.yaml). El keystore nunca está en el repo.
+val releaseKeystorePath = providers.environmentVariable("CM_KEYSTORE_PATH")
+
 android {
     namespace = "dev.exequiel.catalog"
 
@@ -19,10 +28,21 @@ android {
         applicationId = "dev.exequiel.catalog"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = ciBuildNumber.getOrElse(1)
+        versionName = ciVersionName.getOrElse("1.0.0")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseKeystorePath.isPresent) {
+            create("release") {
+                storeFile = file(releaseKeystorePath.get())
+                storePassword = providers.environmentVariable("CM_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("CM_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("CM_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
@@ -33,6 +53,9 @@ android {
             enableAndroidTestCoverage = true
         }
         release {
+            // Sin el keystore de release (en local), se firma con la clave de debug:
+            // así el APK de release se puede instalar y probar antes de subirlo.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
