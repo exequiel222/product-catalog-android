@@ -678,3 +678,35 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Decisión humana:** las razones de la política de nombres (sufijo por rol y
   prefijo `Base`) las dio el autor.
 - **Commits:** `fde6d9e` y el siguiente.
+
+## 2026-12-15 · La app sin conexión
+
+- **Problema que detectó el autor:** sin conexión, el carrito y la cotización
+  quedaban guardados, pero no se podía ver el listado ni, por lo tanto, el
+  carrito.
+- **Decisión humana:** que la app funcione sin conexión con una estrategia de
+  caché homogénea en toda la app, con la misma estructura y la misma forma de
+  uso en cada feature.
+- **Propuesta de la IA, aceptada:** una sola regla, «primero la red y, si no
+  responde, lo último que se bajó», en una función de `core/data`
+  (`fetchWithLastKnown`) que usan igual el listado, el detalle y la cotización,
+  cada uno con su entidad, su DAO y sus mappers en `data/local`.
+- **Qué hizo la IA:**
+  - Tablas `products` (con la posición, para conservar el orden de la API) y
+    `product_details`. La base pasa a la versión 3 con una migración
+    automática que conserva el carrito y la cotización.
+  - La cotización dejó su estrategia propia (guardada al instante, refresco en
+    segundo plano cada 15 minutos y bajada al arrancar la app) por la común.
+    Con eso se fueron `RefreshExchangeRateUseCase`, el `CoroutineScope` de la
+    app y el `Mutex`.
+  - Tests de la estrategia, de los tres repositorios con y sin conexión, de los
+    DAOs nuevos y de la migración de la versión 2 a la 3: 127 unitarios y 12
+    instrumentados.
+  - Lo probó en el teléfono por `adb`, con datos limpios: abrió con conexión el
+    catálogo, un detalle y agregó un producto al carrito. Después cerró la app
+    y la abrió en modo avión. Se vieron el listado con sus precios en pesos, el
+    detalle ya abierto y el carrito con su total. Un detalle nunca abierto
+    mostró «No hay conexión» con su reintento, y al volver la conexión,
+    «Reintentar» lo cargó.
+- **Limitación conocida:** el detalle es una feature propia con su tabla, así
+  que sin conexión sólo se ven los productos que ya se abrieron con conexión.

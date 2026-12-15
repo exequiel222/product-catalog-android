@@ -8,6 +8,7 @@ import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.productdetail.data.remote.ProductDetailApi
 import dev.exequiel.catalog.feature.productdetail.domain.model.ProductDetailModel
+import dev.exequiel.catalog.feature.productdetail.testing.FakeProductDetailDao
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -19,13 +20,14 @@ import org.junit.Test
 class ProductDetailRepositoryImplTest {
 
     private val server = MockWebServer()
+    private val dao = FakeProductDetailDao()
     private lateinit var repository: ProductDetailRepositoryImpl
 
     @Before
     fun setUp() {
         server.start()
         val api = createRetrofit(baseUrl = server.url("/").toString()).create(ProductDetailApi::class.java)
-        repository = ProductDetailRepositoryImpl(api)
+        repository = ProductDetailRepositoryImpl(api, dao)
     }
 
     @After
@@ -54,6 +56,26 @@ class ProductDetailRepositoryImplTest {
             product,
         )
         assertEquals("/products/1", server.takeRequest().url.encodedPath)
+    }
+
+    @Test
+    fun `without connection it shows the last downloaded detail of that product`() = runTest {
+        server.enqueue(MockResponse.Builder().body(PRODUCT_JSON).build())
+        val downloaded = repository.getProductDetail(1)
+
+        server.close()
+
+        assertEquals(downloaded, repository.getProductDetail(1))
+    }
+
+    @Test
+    fun `without connection, a product never opened before fails as no connection`() = runTest {
+        server.enqueue(MockResponse.Builder().body(PRODUCT_JSON).build())
+        repository.getProductDetail(1)
+
+        server.close()
+
+        assertEquals(AppError.Network, errorOf { repository.getProductDetail(2) })
     }
 
     @Test

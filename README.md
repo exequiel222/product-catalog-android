@@ -15,6 +15,8 @@ App Android de catálogo de productos con carrito de compras, sobre la
   pantalla, que muestra el total de unidades y el importe total. Se puede
   vaciar, con confirmación.
 - **Persistencia local** del carrito: sobrevive al cierre de la app.
+- **Sin conexión**: el listado, los precios en pesos, el carrito y los
+  detalles ya abiertos se ven con lo último que se bajó.
 - **Estados de pantalla**: carga, error con reintento, lista vacía y «sin
   resultados» con un botón para limpiar los filtros.
 - **Precios en pesos**: FakeStore da los precios en dólares y la app los
@@ -47,7 +49,7 @@ Están los dos: el CI de Codemagic arma el APK firmado.
 |---|---|
 | Ordenamiento | Hecho: por precio y por nombre |
 | Botón para vaciar el carrito | Hecho, con confirmación |
-| Caché offline del catálogo | No: el listado se pide siempre a la API (decisión 8). Guardarlo en Room para verlo sin conexión es el paso siguiente |
+| Caché offline del catálogo | Hecho: el listado, los detalles abiertos y la cotización (decisión 6) |
 | Tests de ViewModels y repositorios | Hecho |
 | Modo oscuro | Hecho |
 | Accesibilidad | Hecho: descripciones y roles para TalkBack |
@@ -114,7 +116,7 @@ Cobertura con Jacoco; el reporte HTML queda en `app/build/reports/coverage/`:
 ./gradlew createDebugAndroidTestCoverageReport
 ```
 
-Son 122 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
+Son 127 tests unitarios y 12 instrumentados. Juntos cubren el 95 % del código con
 lógica (dominio, datos, ViewModels y reducers). La UI de Compose y la
 navegación no tienen tests. `ArchitectureTest` hace cumplir las reglas de
 dependencia entre capas y features.
@@ -191,7 +193,7 @@ feature están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | Navigation Compose | 2.10 | Navegación con rutas tipadas (`@Serializable`) |
 | Retrofit + OkHttp | 3.0 · 5.5 | Cliente HTTP de FakeStore y DolarApi; logging de red sólo en debug |
 | kotlinx.serialization | 1.13 | JSON de las APIs y rutas de navegación |
-| Room (con KSP y su plugin de Gradle) | 2.8 | Carrito y cotización guardados; esquema exportado en `app/schemas` |
+| Room (con KSP y su plugin de Gradle) | 2.8 | Carrito, y el último listado, detalles y cotización para usar la app sin conexión; esquema exportado en `app/schemas` |
 | AppCompat | 1.7 | Idioma por app y modo claro u oscuro elegidos en el menú |
 | DataStore Preferences | 1.2 | Guarda el modo claro u oscuro elegido |
 | Koin | 4.2 | Inyección de dependencias, un módulo por feature |
@@ -223,22 +225,25 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 5. **Precios en pesos con el dólar oficial.** Se usa el precio de venta, que es
    lo que paga quien compra en pesos algo que cuesta dólares. Los productos y la
    cotización se piden en paralelo.
-6. **La cotización no corta el flujo.** Se baja al arrancar la app y se guarda
-   en Room. El catálogo usa la guardada al instante y, si tiene más de 15
-   minutos, la actualiza en segundo plano; si la API falla, sigue la última
-   conocida. Sólo la primera vez, sin nada guardado, hay que esperarla: si no
-   hay conexión, el listado muestra el error con reintento en lugar de precios
-   en otra moneda.
+6. **Una sola estrategia offline para toda la app: primero la red y, si no
+   responde, lo último que se bajó.** El listado, el detalle y la cotización
+   usan la misma función (`fetchWithLastKnown`), cada uno con su tabla de Room.
+   Con conexión siempre se ve lo del momento; sin conexión, lo último guardado.
+   Sólo si nunca se bajó nada aparece el error con reintento, en lugar de, por
+   ejemplo, precios en otra moneda. El detalle guarda cada producto que se
+   abre: sin conexión se ven los ya abiertos, y uno que nunca se abrió muestra
+   el error con reintento. Ver ARCHITECTURE, «Sin conexión».
 7. **El carrito guarda sólo qué producto y cuántas unidades.** Precio, título y
    foto salen del catálogo, así el carrito siempre muestra los mismos precios
    que el listado. Room lo expone como `Flow`: un cambio hecho en una pantalla
    se ve en todas.
-8. **El listado se pide siempre a la API, sin caché.** Cada pantalla que lo
-   necesita (catálogo, carrito) lo baja de nuevo y ve los productos y precios
-   del momento; en el catálogo se actualiza deslizando hacia abajo
-   (`PullToRefreshBox` de Material). Un caché en memoria ahorraba un pedido al
-   abrir el carrito, pero no se enteraba de los cambios y pedía reglas de
-   vencimiento: para una app de este tamaño no compensa. La búsqueda y el
+8. **El listado se pide siempre a la API, sin caché en memoria.** Cada
+   pantalla que lo necesita (catálogo, carrito) lo baja de nuevo y ve los
+   productos y precios del momento; en el catálogo se actualiza deslizando
+   hacia abajo (`PullToRefreshBox` de Material). Un caché en memoria ahorraba un
+   pedido al abrir el carrito, pero no se enteraba de los cambios y pedía reglas
+   de vencimiento: para una app de este tamaño no compensa. Lo guardado en Room
+   se usa sólo cuando la API no responde (decisión 6). La búsqueda y el
    filtro se aplican sobre lo cargado, y las categorías salen de los productos:
    una llamada menos y nunca aparece una categoría vacía.
 9. **El detalle es una feature propia**, con su endpoint (`products/{id}`), y
@@ -285,8 +290,7 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 - [x] Modo oscuro, y menú para elegir el modo y el idioma
 - [x] Español e inglés
 - [x] Tests unitarios e instrumentados, con cobertura
-- [ ] Caché offline del listado: hoy, sin conexión, el carrito y la cotización
-      quedan guardados, pero el listado y el carrito no se pueden ver
+- [x] Uso sin conexión: listado, detalles abiertos, cotización y carrito
 - [x] CI y APK de release en Codemagic
 
 ## Marca

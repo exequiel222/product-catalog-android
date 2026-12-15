@@ -24,10 +24,10 @@ es la referencia: para crear una nueva, copiá su forma.
 ```
 core/
 ├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (MoneyModel, CurrencyModel)
-├─ data/          safeCall (excepciones → AppError), network/createRetrofit
+├─ data/          fetchWithLastKnown (la estrategia offline), safeCall (excepciones → AppError), network/createRetrofit
 ├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseMessageView,
 │                 BaseObserveEffects, BaseQuantityStepper, BaseCartButton, formato de importes, theme/
-└─ di/            coreModule (el OkHttpClient compartido y el CoroutineScope de la app)
+└─ di/            coreModule (el OkHttpClient compartido)
 
 feature/<feature>/
 ├─ domain/
@@ -152,13 +152,33 @@ XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ XUseCase ──▶
 
 Un error de negocio con código propio se suma a `AppError` cuando aparece el primero.
 
-### Último valor conocido
+### Sin conexión: último valor conocido
 
-Un dato del que depende el resto y que cambia poco (hoy, la cotización) no corta
-el flujo cuando la API falla: el repositorio lo guarda en Room, lo devuelve al
-instante y lo actualiza en segundo plano en el `CoroutineScope` de la app. Si la
-actualización falla, sigue valiendo el guardado. Sólo falla si nunca se pudo
-bajar. La app lo baja al arrancar (`ProductCatalogApplication`).
+La app tiene una sola estrategia offline, `fetchWithLastKnown` en `core/data`, y
+todo repositorio que guarda algo localmente la usa igual:
+
+```kotlin
+override suspend fun getProducts(): List<ProductModel> = fetchWithLastKnown(
+    fetch = { api.getProducts().map(ProductDto::toDomain) },
+    save = { products -> dao.replaceAll(products.mapIndexed { position, product -> product.toEntity(position) }) },
+    loadLastKnown = { dao.getAll().map(ProductEntity::toDomain).ifEmpty { null } },
+)
+```
+
+1. Primero la red: con conexión, la pantalla siempre ve lo del momento, y eso
+   se guarda en Room.
+2. Si la API no responde (`AppError.Network` o `AppError.Server`), se devuelve lo
+   último guardado.
+3. Si nunca se guardó nada, el error sigue viaje y la pantalla muestra su
+   reintento. Un `NotFound` o un `Unauthorized` no se tapan con un dato viejo.
+
+La usan el listado (`ProductRepositoryImpl`), el detalle
+(`ProductDetailRepositoryImpl`) y la cotización (`ExchangeRateRepositoryImpl`).
+El carrito no la necesita: vive sólo en Room y arma sus ítems con el listado.
+
+Para que una feature nueva funcione sin conexión: una entidad y un DAO en
+`data/local`, sus mappers `toEntity()` / `toDomain()`, la tabla registrada en
+`AppDatabase` con su migración, y el repositorio con `fetchWithLastKnown`.
 
 ## Navegación
 
@@ -182,7 +202,7 @@ bajar. La app lo baja al arrancar (`ProductCatalogApplication`).
 ## Inyección de dependencias (Koin)
 
 Un módulo por feature, con la DSL de constructores. `coreModule` da el
-`OkHttpClient` y el `CoroutineScope` de la app; cada API declara su `BASE_URL` y su módulo arma el Retrofit con
+`OkHttpClient`; cada API declara su `BASE_URL` y su módulo arma el Retrofit con
 `createRetrofit`, así no hacen falta calificadores para distinguir APIs.
 
 

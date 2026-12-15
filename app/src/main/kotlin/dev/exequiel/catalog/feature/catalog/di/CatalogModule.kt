@@ -1,6 +1,7 @@
 package dev.exequiel.catalog.feature.catalog.di
 
 import dev.exequiel.catalog.core.data.network.createRetrofit
+import dev.exequiel.catalog.database.AppDatabase
 import dev.exequiel.catalog.feature.catalog.data.ProductRepositoryImpl
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.domain.repository.ProductRepository
@@ -16,6 +17,7 @@ val catalogModule = module {
     single<ProductApi> {
         createRetrofit(baseUrl = ProductApi.BASE_URL, client = get()).create(ProductApi::class.java)
     }
+    single { get<AppDatabase>().productDao() }
     singleOf(::ProductRepositoryImpl) { bind<ProductRepository>() }
 
     factoryOf(::GetProductsUseCase)

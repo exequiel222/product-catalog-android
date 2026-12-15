@@ -10,30 +10,17 @@ import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRateModel
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateApi
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateDao
 import java.math.BigDecimal
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TestTimeSource
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.async
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class ExchangeRateRepositoryImplTest {
 
     private val api = FakeExchangeRateApi(sellingPrice = 1000.0)
     private val dao = FakeExchangeRateDao()
-    private val clock = TestTimeSource()
-
-    // El pedido en segundo plano corre en backgroundScope, con el scheduler del test.
-    // runCurrent lo ejecuta; advanceUntilIdle no, porque ignora las tareas de fondo.
-    private fun TestScope.createRepository(api: ExchangeRateApi = this@ExchangeRateRepositoryImplTest.api) =
-        ExchangeRateRepositoryImpl(api = api, dao = dao, appScope = backgroundScope, timeSource = clock)
+    private val repository = ExchangeRateRepositoryImpl(api = api, dao = dao)
 
     private fun usdToArs(rate: String) = ExchangeRateModel(CurrencyModel.USD, CurrencyModel.ARS, BigDecimal(rate))
 
@@ -48,70 +35,26 @@ class ExchangeRateRepositoryImplTest {
         (runCatching { block() }.exceptionOrNull() as AppException).error
 
     @Test
-    fun `the first time it waits for the api and saves the rate`() = runTest {
-        val repository = createRepository()
+    fun `with connection it uses the new rate and saves it`() = runTest {
+        saveRate("900")
 
         assertEquals(usdToArs("1000.0"), repository.getUsdToArsRate())
         assertEquals("1000.0", savedRate())
     }
 
     @Test
-    fun `the first time without connection it fails`() = runTest {
+    fun `without connection the last known rate is used`() = runTest {
+        saveRate("900")
         api.isOffline = true
-        val repository = createRepository()
+
+        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
+    }
+
+    @Test
+    fun `without connection and without a saved rate it fails`() = runTest {
+        api.isOffline = true
 
         assertEquals(AppError.Network, errorOf { repository.getUsdToArsRate() })
-    }
-
-    @Test
-    fun `with a saved rate it answers right away and updates it in the background`() = runTest {
-        saveRate("900")
-        val repository = createRepository()
-
-        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
-        runCurrent()
-
-        assertEquals("1000.0", savedRate())
-        assertEquals(usdToArs("1000.0"), repository.getUsdToArsRate())
-    }
-
-    @Test
-    fun `if the update fails the last known rate is still used`() = runTest {
-        saveRate("900")
-        api.isOffline = true
-        val repository = createRepository()
-
-        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
-        runCurrent()
-
-        assertEquals("900", savedRate())
-        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
-    }
-
-    @Test
-    fun `a recent rate is not requested again`() = runTest {
-        val repository = createRepository()
-
-        repository.refreshUsdToArsRate()
-        repository.getUsdToArsRate()
-        repository.refreshUsdToArsRate()
-        runCurrent()
-
-        assertEquals(1, api.requestCount)
-    }
-
-    @Test
-    fun `after a while it is requested again`() = runTest {
-        val repository = createRepository()
-        repository.refreshUsdToArsRate()
-
-        clock += ExchangeRateRepositoryImpl.MAX_AGE + 1.minutes
-        api.sellingPrice = 1100.0
-        repository.getUsdToArsRate()
-        runCurrent()
-
-        assertEquals(2, api.requestCount)
-        assertEquals("1100.0", savedRate())
     }
 
     @Test
@@ -121,7 +64,7 @@ class ExchangeRateRepositoryImplTest {
             server.enqueue(MockResponse.Builder().body(OFFICIAL_DOLLAR_JSON).build())
             val realApi = createRetrofit(baseUrl = server.url("/").toString()).create(ExchangeRateApi::class.java)
 
-            assertEquals(usdToArs("1655.5"), createRepository(realApi).refreshUsdToArsRate())
+            assertEquals(usdToArs("1655.5"), ExchangeRateRepositoryImpl(realApi, dao).getUsdToArsRate())
         }
     }
 
@@ -136,35 +79,5 @@ class ExchangeRateRepositoryImplTest {
               "fechaActualizacion": "2026-12-14T18:55:00.000Z"
             }
         """.trimIndent()
-    }
-
-    @Test
-    fun `the first time, the startup and the catalog asking at once download the rate once`() = runTest {
-        api.responseDelay = 1.seconds
-        val repository = createRepository()
-
-        val atStartup = async { repository.refreshUsdToArsRate() }
-        val fromCatalog = async { repository.getUsdToArsRate() }
-
-        assertEquals(usdToArs("1000.0"), atStartup.await())
-        assertEquals(usdToArs("1000.0"), fromCatalog.await())
-        assertEquals(1, api.requestCount)
-    }
-
-    @Test
-    fun `with a saved rate, the catalog does not download it again while the startup does`() = runTest {
-        saveRate("900")
-        api.responseDelay = 1.seconds
-        val repository = createRepository()
-
-        val atStartup = async { repository.refreshUsdToArsRate() }
-        runCurrent()
-        // El catálogo no espera la descarga: usa la guardada.
-        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
-        atStartup.await()
-        runCurrent()
-
-        assertEquals(1, api.requestCount)
-        assertEquals("1000.0", savedRate())
     }
 }

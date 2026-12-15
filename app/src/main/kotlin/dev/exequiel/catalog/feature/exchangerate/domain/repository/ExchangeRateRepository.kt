@@ -10,7 +10,4 @@ interface ExchangeRateRepository {
      * conocida aunque la API esté caída; falla sólo si nunca se pudo bajar una.
      */
     suspend fun getUsdToArsRate(): ExchangeRateModel
-
-    /** Baja la cotización y la guarda, salvo que ya sea reciente. */
-    suspend fun refreshUsdToArsRate(): ExchangeRateModel
 }

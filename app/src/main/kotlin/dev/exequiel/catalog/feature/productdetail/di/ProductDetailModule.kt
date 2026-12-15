@@ -3,6 +3,7 @@ package dev.exequiel.catalog.feature.productdetail.di
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
 import dev.exequiel.catalog.core.data.network.createRetrofit
+import dev.exequiel.catalog.database.AppDatabase
 import dev.exequiel.catalog.feature.productdetail.data.ProductDetailRepositoryImpl
 import dev.exequiel.catalog.feature.productdetail.data.remote.ProductDetailApi
 import dev.exequiel.catalog.feature.productdetail.domain.repository.ProductDetailRepository
@@ -19,6 +20,7 @@ val productDetailModule = module {
     single<ProductDetailApi> {
         createRetrofit(baseUrl = ProductDetailApi.BASE_URL, client = get()).create(ProductDetailApi::class.java)
     }
+    single { get<AppDatabase>().productDetailDao() }
     singleOf(::ProductDetailRepositoryImpl) { bind<ProductDetailRepository>() }
 
     factoryOf(::GetProductDetailUseCase)
