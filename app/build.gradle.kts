@@ -9,7 +9,6 @@ plugins {
 android {
     namespace = "dev.exequiel.catalog"
 
-    // Compose 1.13 (BOM 2026.12) pide compilar contra la API 37.1 o posterior.
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -88,7 +87,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
 
-    // Persistencia (carrito y caché del catálogo)
+    // Persistencia (carrito y cotización)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
