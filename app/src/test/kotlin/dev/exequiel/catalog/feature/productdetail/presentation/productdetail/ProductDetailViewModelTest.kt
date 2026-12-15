@@ -152,4 +152,15 @@ class ProductDetailViewModelTest {
 
         assertEquals(ContentState.Content(ProductDetailSamples.monitor.inArs()), viewModel.state.value.product)
     }
+
+    @Test
+    fun `if the cart cannot be read, the error is shown and the product too`() = runTest {
+        cartRepository.error = AppError.Unknown(IllegalStateException("database locked"))
+        val viewModel = createViewModel(ProductDetailSamples.monitor.id)
+
+        viewModel.effects.test {
+            assertEquals(ProductDetailEffect.ShowError(cartRepository.error!!), awaitItem())
+        }
+        assertEquals(ContentState.Content(ProductDetailSamples.monitor.inArs()), viewModel.state.value.product)
+    }
 }

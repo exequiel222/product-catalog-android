@@ -393,3 +393,13 @@ Herramienta: Claude Code (Claude Opus 5.5).
   y DTOs, entidades, interfaces y modelos sin lógica. `AppModulesTest` no detecta
   que falte `RefreshExchangeRateUseCase`, porque sólo lo pide la Application y
   no otra definición.
+
+## 2026-12-15 · Cobertura y lectura del carrito que falla
+
+- **Pedido:** correr todos los tests, medir la cobertura y cubrir el hueco que
+  cuida una regla real.
+- **Qué hizo la IA:** activó Jacoco en debug. Con los tests unitarios y los del
+  dispositivo, el código con lógica quedó en 95 %. El hueco con una regla detrás
+  era la lectura del carrito que falla en el catálogo y en el detalle: sumó un
+  test en cada uno (se muestra el error y la pantalla sigue con su contenido) y
+  comprobó que fallan si el error se ignora o si tumba la pantalla. 107 tests.
