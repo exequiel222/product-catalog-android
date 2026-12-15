@@ -27,6 +27,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Cobertura con Jacoco: createDebugUnitTestCoverageReport (JVM) y
+            // createDebugAndroidTestCoverageReport (dispositivo).
+            enableUnitTestCoverage = true
+            enableAndroidTestCoverage = true
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

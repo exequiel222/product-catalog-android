@@ -74,6 +74,16 @@ Los tests de los DAO y de las migraciones de Room corren en un dispositivo o emu
 ./gradlew connectedDebugAndroidTest
 ```
 
+Cobertura con Jacoco (el reporte HTML queda en `app/build/reports/coverage/`):
+
+```bash
+./gradlew createDebugUnitTestCoverageReport          # tests unitarios
+./gradlew createDebugAndroidTestCoverageReport       # tests en el dispositivo
+```
+
+Con los dos, el código con lógica (dominio, datos, ViewModels y reducers) queda
+cubierto en un 95 %. La UI de Compose y la navegación no tienen tests.
+
 ## Estado
 
 - [x] Proyecto base (Compose, tema claro/oscuro con color dinámico, pantalla de prueba)
