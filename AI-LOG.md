@@ -362,3 +362,34 @@ Herramienta: Claude Code (Claude Opus 5.5).
   si la cotización falla mientras el producto se está pidiendo, ese pedido se
   cancela y llega el error de la cotización (`PendingRequest`, un pedido que
   nunca termina y registra si lo cancelaron).
+
+## 2026-12-15 · Tests que cuidan regresiones
+
+- **Pedido:** analizar las capas de todas las features y cubrir con tests
+  unitarios lo que falte; cada test tiene que cuidar la lógica ante una
+  regresión y ser simple de leer.
+- **Qué hizo la IA:** cruzó cada clase con los 95 tests existentes y propuso los
+  huecos. Para cada uno rompió el código a propósito y comprobó que ningún test
+  lo detectaba; después escribió el test y volvió a romper el código para ver
+  que ahora falla. Quedaron 10 tests nuevos (105 en total):
+  - grafo de Koin (`AppModulesTest`, con la lista `appModules` compartida con la
+    Application): detecta un binding que falta;
+  - cotización: el arranque y el catálogo pidiéndola a la vez la bajan una sola
+    vez, la primera vez y con una guardada (detectan sacar el `Mutex` o bajar
+    sin esperar al arranque);
+  - cotización guardada en Room: vuelve con todos los decimales (detecta
+    guardarla como `Double`);
+  - `BaseMviViewModel`: un efecto sin nadie escuchando llega después y una sola
+    vez (detecta un `SharedFlow` sin buffer o con replay);
+  - productos: el catálogo y el carrito a la vez hacen un solo pedido;
+  - dinero: todo monto con hasta dos decimales da sus centavos exactos (detecta
+    truncar en vez de redondear);
+  - catálogo: recargar conserva la búsqueda y la categoría;
+  - catálogo y detalle: un segundo «Reintentar» descarta el primero, que seguía
+    esperando (detecta no cancelar la carga anterior).
+- **Qué no se testeó y por qué:** los reducers del carrito y del detalle (romperlos
+  ya hace fallar los tests de sus ViewModels), `RefreshExchangeRateUseCase` (sólo
+  delega en el repositorio; la conversión de errores la prueba `BaseUseCaseTest`),
+  y DTOs, entidades, interfaces y modelos sin lógica. `AppModulesTest` no detecta
+  que falte `RefreshExchangeRateUseCase`, porque sólo lo pide la Application y
+  no otra definición.

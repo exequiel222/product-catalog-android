@@ -49,6 +49,7 @@ feature/<feature>/
 └─ di/              xModule
 
 navigation/         AppRouter y AppNavHost: los únicos que conocen todas las features
+di/                 appModules: la lista de módulos de Koin de la app
 database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature, y sus migraciones
 ```
 
@@ -171,8 +172,8 @@ bajar. La app lo baja al arrancar (`ProductCatalogApplication`).
 
 ## Inyección de dependencias (Koin)
 
-Un módulo por feature, con la DSL de constructores. `coreModule` sólo da el
-`OkHttpClient`; cada API declara su `BASE_URL` y su módulo arma el Retrofit con
+Un módulo por feature, con la DSL de constructores. `coreModule` da el
+`OkHttpClient` y el `CoroutineScope` de la app; cada API declara su `BASE_URL` y su módulo arma el Retrofit con
 `createRetrofit`, así no hacen falta calificadores para distinguir APIs.
 
 
@@ -181,7 +182,10 @@ Un módulo por feature, con la DSL de constructores. `coreModule` sólo da el
 - ViewModels: `viewModelOf(::XViewModel)`, o `viewModel { }` cuando reciben
   argumentos de la ruta.
 
-Los módulos se registran en `ProductCatalogApplication`.
+Los módulos se listan en `appModules` (`di/AppModules.kt`), que usan la
+`ProductCatalogApplication` y `AppModulesTest`. Ese test verifica que cada
+dependencia tenga su definición: un binding que falta rompe el test, no la app
+al abrir una pantalla.
 
 ## Política de nombres
 
@@ -238,9 +242,24 @@ Una acción se puede seguir de punta a punta con el buscador del IDE:
    `presentation/ui/<pantalla>`: `XScreen` (con preview) → `XRoute`.
 5. `navigation`: destinos, `XRouter` y `xDestinations`. Implementar el router en
    `AppRouter` y registrar la feature en `AppNavHost`.
-6. `di`: `xModule`, registrado en `ProductCatalogApplication`.
+6. `di`: `xModule`, sumado a `appModules`.
 7. Tests: reducer, ViewModel (con fakes) y repositorio (MockWebServer o Room en memoria).
    Si suma una tabla: subir la versión de `AppDatabase`, migración y su test.
+
+## Tests
+
+Cada test cuida una regla de la app que podría romperse sin que nadie lo note:
+un cálculo, un caso de error, una carrera entre pedidos. No hay tests de código
+sin lógica (DTOs, entidades, interfaces, modelos que sólo guardan datos) ni de
+algo que el compilador ya garantiza, como un `when` exhaustivo.
+
+Para saber si un test aporta, se rompe a propósito el código que cuida (sacar un
+`Mutex`, truncar en vez de redondear, no cancelar la carga anterior) y se
+comprueba que falla. Si ya fallaba otro test, el nuevo sobra.
+
+Los tests se leen como la regla que cuidan: el nombre la dice en una frase, el
+cuerpo arma la situación, hace una cosa y compara el resultado. Los fakes viven
+en `testing/` de cada feature y sólo tienen lo que algún test usa.
 
 ## Lo que no se usa, a propósito
 

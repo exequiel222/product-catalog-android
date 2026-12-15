@@ -39,7 +39,7 @@ App Android de catálogo de productos con carrito de compras, sobre la
 | DI | Koin 4.2 |
 | Persistencia | Room 2.8 (KSP) |
 | Imágenes | Coil 3 |
-| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, MockWebServer |
+| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, MockWebServer, koin-test |
 | Build | Gradle 9.9 · AGP 9.5 (Kotlin integrado) · version catalog |
 | SDK | minSdk 26 · compileSdk 37.2 · targetSdk 37 · JDK 17 |
 

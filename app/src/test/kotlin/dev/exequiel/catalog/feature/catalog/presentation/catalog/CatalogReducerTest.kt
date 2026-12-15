@@ -56,4 +56,11 @@ class CatalogReducerTest {
         assertFalse(loaded.hasNoResults)
         assertFalse(CatalogState().productsLoaded(emptyList()).hasNoResults)
     }
+
+    @Test
+    fun `loading again keeps the search and the category`() {
+        val filtered = loaded.queryChanged("ring").categorySelected(ProductSamples.ring.category)
+
+        assertEquals(filtered.filter, filtered.loadStarted().filter)
+    }
 }

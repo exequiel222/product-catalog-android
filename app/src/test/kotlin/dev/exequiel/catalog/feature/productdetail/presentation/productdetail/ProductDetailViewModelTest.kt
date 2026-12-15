@@ -13,8 +13,11 @@ import dev.exequiel.catalog.feature.productdetail.testing.FakeProductDetailRepos
 import dev.exequiel.catalog.feature.productdetail.testing.ProductDetailSamples
 import dev.exequiel.catalog.feature.productdetail.testing.inArs
 import dev.exequiel.catalog.testing.MainDispatcherRule
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -129,5 +132,24 @@ class ProductDetailViewModelTest {
 
             assertEquals(ProductDetailEffect.OpenCart, awaitItem())
         }
+    }
+
+    @Test
+    fun `a second retry discards the first one, still waiting`() = runTest {
+        repository.error = AppError.Network
+        val viewModel = createViewModel(ProductDetailSamples.monitor.id)
+        advanceUntilIdle()
+
+        // Todavía sin conexión: el primer reintento tarda en fallar.
+        repository.responseDelay = 10.seconds
+        viewModel.onIntent(ProductDetailIntent.RetryClicked)
+        runCurrent()
+        // Vuelve la conexión y el usuario reintenta otra vez.
+        repository.error = null
+        repository.responseDelay = Duration.ZERO
+        viewModel.onIntent(ProductDetailIntent.RetryClicked)
+        advanceUntilIdle()
+
+        assertEquals(ContentState.Content(ProductDetailSamples.monitor.inArs()), viewModel.state.value.product)
     }
 }

@@ -53,6 +53,7 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koinBom" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose" }
+koin-test = { group = "io.insert-koin", name = "koin-test" }
 
 # Red
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }

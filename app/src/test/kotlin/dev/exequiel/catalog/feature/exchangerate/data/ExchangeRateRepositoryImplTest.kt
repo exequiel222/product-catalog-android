@@ -9,7 +9,12 @@ import dev.exequiel.catalog.feature.exchangerate.data.remote.ExchangeRateApi
 import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRateModel
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateApi
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateDao
+import java.math.BigDecimal
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -17,9 +22,6 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.math.BigDecimal
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.TestTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExchangeRateRepositoryImplTest {
@@ -134,5 +136,35 @@ class ExchangeRateRepositoryImplTest {
               "fechaActualizacion": "2026-12-14T18:55:00.000Z"
             }
         """.trimIndent()
+    }
+
+    @Test
+    fun `the first time, the startup and the catalog asking at once download the rate once`() = runTest {
+        api.responseDelay = 1.seconds
+        val repository = createRepository()
+
+        val atStartup = async { repository.refreshUsdToArsRate() }
+        val fromCatalog = async { repository.getUsdToArsRate() }
+
+        assertEquals(usdToArs("1000.0"), atStartup.await())
+        assertEquals(usdToArs("1000.0"), fromCatalog.await())
+        assertEquals(1, api.requestCount)
+    }
+
+    @Test
+    fun `with a saved rate, the catalog does not download it again while the startup does`() = runTest {
+        saveRate("900")
+        api.responseDelay = 1.seconds
+        val repository = createRepository()
+
+        val atStartup = async { repository.refreshUsdToArsRate() }
+        runCurrent()
+        // El catálogo no espera la descarga: usa la guardada.
+        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
+        atStartup.await()
+        runCurrent()
+
+        assertEquals(1, api.requestCount)
+        assertEquals("1000.0", savedRate())
     }
 }

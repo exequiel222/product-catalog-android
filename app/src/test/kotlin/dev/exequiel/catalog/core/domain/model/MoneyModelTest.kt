@@ -24,4 +24,12 @@ class MoneyModelTest {
             MoneyModel(100, CurrencyModel.USD) + MoneyModel(100, CurrencyModel.ARS)
         }
     }
+
+    @Test
+    fun `every amount with up to two decimals becomes exactly its cents`() {
+        // Así llegan los precios de la API: un Double con hasta dos decimales.
+        for (cents in 0L..1_000_000L) {
+            assertEquals(cents, MoneyModel.of(cents / 100.0, CurrencyModel.USD).cents)
+        }
+    }
 }

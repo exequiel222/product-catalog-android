@@ -8,6 +8,7 @@ import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -98,5 +99,17 @@ class ProductRepositoryImplTest {
               }
             ]
         """.trimIndent()
+    }
+
+    @Test
+    fun `the catalog and the cart asking at once make a single request`() = runTest {
+        server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
+        server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
+
+        val fromCatalog = async { repository.getProducts() }
+        val fromCart = async { repository.getProducts() }
+
+        assertEquals(fromCatalog.await(), fromCart.await())
+        assertEquals(1, server.requestCount)
     }
 }
