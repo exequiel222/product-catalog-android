@@ -47,7 +47,7 @@ Están los dos: el CI de Codemagic arma el APK firmado.
 |---|---|
 | Ordenamiento | Hecho: por precio y por nombre |
 | Botón para vaciar el carrito | Hecho, con confirmación |
-| Caché offline del catálogo | No: se decidió pedir siempre a la API (decisión 8) |
+| Caché offline del catálogo | No: el listado se pide siempre a la API (decisión 8). Guardarlo en Room para verlo sin conexión es el paso siguiente |
 | Tests de ViewModels y repositorios | Hecho |
 | Modo oscuro | Hecho |
 | Accesibilidad | Hecho: descripciones y roles para TalkBack |

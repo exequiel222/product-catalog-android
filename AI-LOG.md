@@ -8,11 +8,20 @@ Herramienta: Claude Code (Claude Opus 5.5).
 ## Cómo se trabajó
 
 - El autor decide qué se hace y revisa cada cambio archivo por archivo antes
-  de commitearlo, contra su criterio y la idea inicial. La IA no commitea ni
-  pushea sin que el autor lo indique.
+  de commitearlo, contra su criterio y la idea inicial. La regla es que la IA
+  no commitea ni pushea sin que el autor lo indique.
+- El autor probó la app a mano en el teléfono: cada flujo, cada vista y todos
+  los escenarios que encontró. Las pruebas que figuran en «Qué hizo la IA» son
+  otra cosa: las corrió la IA por `adb`, antes de pasarle cada cambio al autor.
+- Al revisar, el autor rechazó código de la IA por tres motivos:
+  sobreingeniería, requisitos que nadie había pedido, y nombres de archivos o
+  de código que no correspondían. Los casos más visibles están abajo: el
+  multi-módulo, el caché del listado y la política de nombres.
 - Las etiquetas de cada entrada:
   - **Decisión humana:** lo que eligió el autor, con su porqué.
   - **Corrección humana:** lo que el autor cambió al revisar.
+  - **Problema que detectó el autor:** algo que encontró al revisar el código
+    o al probar la app, y que dio origen a la entrada.
   - **Propuesta de la IA, aceptada:** lo que propuso la IA y el autor aceptó
     al revisarlo.
   - **Pedido:** una tarea que el autor le encargó a la IA.
@@ -20,8 +29,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
     contrastarla.
 - Al historial llega sólo lo que el autor aprobó. Lo que descartó al revisar
   no tiene commit: la primera arquitectura (multi-módulo), el listado de
-  ejemplo y el caché con vencimiento. Un commit local que la IA hizo sin su
-  indicación se deshizo.
+  ejemplo y el caché con vencimiento. Una vez, al principio, la IA commiteó en
+  local sin indicación: el commit se deshizo antes de llegar al historial.
 - Los commits se hicieron por tandas, después de cada revisión: por eso varios
   tienen la misma hora. El código lo escribió la IA y lo revisó el autor.
 
@@ -29,6 +38,9 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 - **Un solo módulo, separado por paquetes.** El multi-módulo con convention
   plugins que armó la IA era sobreingeniería para una app de este tamaño.
+- **Rediseñar la app.** El diseño inicial no era entendible para el usuario, y
+  el autor lo rehízo (ver «UI con las pautas de Material 3» y las entradas que
+  siguen).
 - **Empezar de cero y avanzar por etapas.** Después de la primera versión, el
   autor borró el código para rehacerlo por partes y revisar cada una antes de
   seguir.
@@ -81,8 +93,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
   `StateContent`), el cliente de red, las dos features vacías, la navegación
   type-safe y los tests de las bases.
 - **Corrección humana:** la IA había armado el esqueleto como multi-módulo
-  (`:core:*`, `:feature:*`) con convention plugins en `build-logic/`. Lo
-  descarté por sobreingeniería para una app de dos pantallas, y quedó un solo
+  (`:core:*`, `:feature:*`) con convention plugins en `build-logic/`. El autor
+  lo descartó por sobreingeniería para una app de dos pantallas, y quedó un solo
   módulo separado por paquetes. Las fronteras entre capas se mantienen por
   convención (ver `docs/ARCHITECTURE.md`). Más adelante las hace cumplir un
   test (ver «Revisión del registro y test de arquitectura»).
@@ -119,7 +131,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
   tema, redujo las dependencias a las de Compose, y pasó `compileSdk` a 37.2
   porque Compose 1.13 (BOM 2026.12) pide la API 37.1 o posterior. Compiló
   `assembleDebug`.
-- **Commits:** `fda53c7`, `dfda292`.
+- **Commits:** `fda53c7`, `dfda292`. El cambio de `compileSdk` quedó en el
+  de dependencias, `3db6ec2`.
 
 ## 2026-12-14 · Dependencias
 
@@ -129,7 +142,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
   Room con KSP. Para tests: coroutines-test, Turbine y MockWebServer.
 - **Decisiones:**
   - Room y no DataStore para el carrito: es una tabla de renglones, Room la
-    expone como `Flow` y la misma base sirve para la caché offline.
+    expone como `Flow`, y la misma base podría guardar el listado para verlo
+    sin conexión (eso no se hizo; ver el README).
   - Sin `material-icons-extended`: los pocos íconos van como vector drawables.
   - Room con su plugin de Gradle, para exportar el esquema en `app/schemas`.
 - **Verificación:** `assembleDebug` compila sin warnings, y KSP funciona con el
@@ -368,7 +382,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · Transición al volver
 
-- **Pedido:** que el detalle, al cerrarse, haga el fade inverso al de entrada.
+- **Problema que detectó el autor:** al cerrarse, el detalle no hacía el fade
+  inverso al de entrada.
 - **Qué hizo la IA:**
   - Leyó las transiciones por defecto de Navigation 2.10.2 en su código: un
     fundido cruzado de 700 ms al avanzar y al volver, y un `scaleOut` al 70 %
@@ -385,9 +400,11 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · Cotización con último valor conocido
 
-- **Pedido:** que una falla de la cotización no rompa el flujo: bajarla apenas
-  arranca la app, guardarla localmente y, en cada uso, usar la guardada y
-  actualizarla; si la actualización falla, queda la última conocida.
+- **Problema que detectó el autor:** una falla de la cotización rompía el
+  flujo.
+- **Decisión humana:** bajarla apenas arranca la app, guardarla localmente y,
+  en cada uso, usar la guardada y actualizarla; si la actualización falla,
+  queda la última conocida.
 - **Qué hizo la IA:**
   - Tabla `exchange_rates` en Room (`ExchangeRateEntity` + `ExchangeRateDao`), con
     la cotización como texto para no perder decimales. La base pasa a la versión
@@ -421,8 +438,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · Cancelación en los casos de uso con cotización
 
-- **Pedido:** revisar el comentario «si uno falla, se cancela el otro» de
-  `GetProductsUseCase`.
+- **Problema que detectó el autor:** al leer `GetProductsUseCase` dudó del
+  comentario «si uno falla, se cancela el otro» y pidió revisarlo.
 - **Qué hizo la IA:** explicó que es correcto (`coroutineScope` cancela al hermano
   y relanza el error original), pero que con la cotización guardada el
   paralelismo importa sobre todo la primera vez. Reescribió el comentario en
@@ -435,8 +452,9 @@ Herramienta: Claude Code (Claude Opus 5.5).
 ## 2026-12-15 · Tests que cuidan regresiones
 
 - **Pedido:** analizar las capas de todas las features y cubrir con tests
-  unitarios lo que falte; cada test tiene que cuidar la lógica ante una
-  regresión y ser simple de leer.
+  unitarios lo que falte.
+- **Decisión humana:** cada test tiene que cuidar la lógica ante una regresión
+  y ser simple de leer; no se suman tests sólo para subir la cobertura.
 - **Qué hizo la IA:** cruzó cada clase con los 95 tests existentes y propuso los
   huecos. Para cada uno rompió el código a propósito y comprobó que ningún test
   lo detectaba; después escribió el test y volvió a romper el código para ver
@@ -466,8 +484,8 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · Cobertura y lectura del carrito que falla
 
-- **Pedido:** correr todos los tests, medir la cobertura y cubrir el hueco que
-  cuida una regla real.
+- **Pedido:** correr todos los tests y medir la cobertura.
+- **Decisión humana:** cubrir sólo el hueco que cuida una regla real.
 - **Qué hizo la IA:** activó Jacoco en debug. Con los tests unitarios y los del
   dispositivo, el código con lógica quedó en 95 %. El hueco con una regla detrás
   era la lectura del carrito que falla en el catálogo y en el detalle: sumó un
@@ -477,8 +495,10 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · UI con las pautas de Material 3
 
-- **Pedido:** la UI se veía desabrida. Mejorarla con Material Design y sus
-  recomendaciones de UI/UX, sin componentes propios.
+- **Problema que detectó el autor:** probando la app, el diseño inicial no era
+  entendible para el usuario y se veía desabrido.
+- **Decisión humana:** rediseñarla con Material Design y sus recomendaciones de
+  UI/UX, sin componentes propios.
 - **Diagnóstico de la IA** sobre capturas del teléfono: tarjetas grises
   (`Card` relleno) que aplanaban la jerarquía, miniaturas de 72 dp en una lista
   de una columna, búsqueda con un `OutlinedTextField` sin botón para borrar,
@@ -518,7 +538,9 @@ Herramienta: Claude Code (Claude Opus 5.5).
 ## 2026-12-15 · Paleta de marca para claro y oscuro
 
 - **Pedido:** elegir una paleta y aplicarla para que la app quede linda en los
-  dos modos, sin nada hardcodeado en la app.
+  dos modos.
+- **Decisión humana:** nada hardcodeado en la app: cada color sale de un
+  recurso, en claro y en oscuro.
 - **Qué hizo la IA:**
   - Generó los roles de Material 3 para claro y oscuro por tonos (L* de CIELAB,
     el mismo eje de tono que usa Material) a partir de los colores de Conexa:
@@ -527,7 +549,10 @@ Herramienta: Claude Code (Claude Opus 5.5).
     contraste: todos los pares de texto y fondo pasan AA (el más bajo, 5,9:1).
   - La paleta vive sólo en `colors.xml` y `values-night`; `CatalogTheme` arma el
     `ColorScheme` desde esos recursos y el splash del sistema usa la misma
-    superficie. Se borró la paleta violeta de la plantilla y el color dinámico.
+    superficie. Se borró la paleta violeta de la plantilla y el color dinámico
+    que la entrada anterior había mantenido: en Android 12 o posterior, el
+    color dinámico reemplaza la paleta por los colores del fondo de pantalla, y
+    la paleta de marca no se vería.
   - Quitó los colores del código: el fondo de las fotos pasó a un recurso con
     una extensión `ColorScheme.productImageBackground`, y la línea inferior
     de la búsqueda toma el color del contenedor en lugar de `Color.Transparent`. También los textos fijos de dos previews.
@@ -536,8 +561,10 @@ Herramienta: Claude Code (Claude Opus 5.5).
 
 ## 2026-12-15 · UI más prolija y dependencias justas
 
-- **Pedido:** que la app se vea más profesional, sólo en la UI, y sacar las
-  dependencias innecesarias.
+- **Pedido:** que la app se vea más profesional y sacar las dependencias
+  innecesarias.
+- **Decisión humana:** el cambio visual, sólo en la UI, sin tocar las otras
+  capas.
 - **Qué hizo la IA:**
   - UI: títulos en semibold, tarjetas con contorno en lugar de sombra, la
     categoría como etiqueta en el color primario, los precios en el color del
@@ -643,5 +670,11 @@ Herramienta: Claude Code (Claude Opus 5.5).
     usa algo de otra que no sea su `domain`, o si `core` conoce una feature.
     Antes eso se cumplía sólo por convención. Se comprobó que falla con un
     import prohibido.
+  - Reetiquetó entradas que figuraban como «Pedido» cuando su origen era una
+    decisión o un hallazgo del autor: pasaron a «Decisión humana» o «Problema
+    que detectó el autor». El contenido de cada entrada no cambió.
+  - Corrigió datos: dónde quedó el cambio de `compileSdk`, por qué se sacó el
+    color dinámico y qué se dijo de la caché offline.
 - **Decisión humana:** las razones de la política de nombres (sufijo por rol y
-  prefijo `Base`) son las del autor, en sus palabras.
+  prefijo `Base`) las dio el autor.
+- **Commits:** `fde6d9e` y el siguiente.
