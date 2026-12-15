@@ -29,6 +29,12 @@
     <string name="catalog_empty_message">There are no products yet.</string>
     <string name="catalog_no_results_message">No products match your search.</string>
     <string name="catalog_clear_filters">Clear filters</string>
+    <string name="catalog_sort_description">Sort: %1$s</string>
+    <string name="catalog_sort_default">Default</string>
+    <string name="catalog_sort_price_low_to_high">Lowest price</string>
+    <string name="catalog_sort_price_high_to_low">Highest price</string>
+    <string name="catalog_sort_name_a_to_z">Name: A to Z</string>
+    <string name="catalog_sort_name_z_to_a">Name: Z to A</string>
     <string name="catalog_add_to_cart">Add</string>
     <string name="catalog_add_to_cart_description">Add %1$s to the cart</string>
     <plurals name="cart_button_description">

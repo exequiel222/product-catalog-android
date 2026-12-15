@@ -25,6 +25,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
@@ -42,6 +43,7 @@ import dev.exequiel.catalog.feature.catalog.presentation.ui.CatalogPreviewData
 import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.CategoryFilterRow
 import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.NoResultsView
 import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.SearchField
+import dev.exequiel.catalog.feature.catalog.presentation.ui.catalog.component.SortMenuButton
 import dev.exequiel.catalog.feature.catalog.presentation.ui.component.ProductCard
 import kotlinx.coroutines.launch
 
@@ -57,11 +59,16 @@ fun CatalogScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
-    // Con otro filtro la grilla vuelve arriba: si no, se vería la mitad de otra lista.
-    // Se hace al cambiar el filtro y no al componer, así volver del detalle conserva la posición.
+    // Con otro filtro u orden la grilla vuelve arriba: si no, se vería la mitad de otra lista.
+    // Se hace al cambiarlos y no al componer, así volver del detalle conserva la posición.
+    // Espera un cuadro: la grilla sigue por clave al producto que estaba primero, y si
+    // se sube antes de que se componga la lista nueva, termina mostrándolo donde quedó.
     val onFilterIntent: (CatalogIntent) -> Unit = { intent ->
         onIntent(intent)
-        scope.launch { gridState.scrollToItem(0) }
+        scope.launch {
+            withFrameNanos { }
+            gridState.scrollToItem(0)
+        }
     }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -77,6 +84,10 @@ fun CatalogScreen(
                     }
                 },
                 actions = {
+                    SortMenuButton(
+                        selected = state.sort,
+                        onSortSelect = { onFilterIntent(CatalogIntent.SortSelected(it)) },
+                    )
                     BaseCartButton(
                         itemCount = state.cartItemCount,
                         onClick = { onIntent(CatalogIntent.CartClicked) },

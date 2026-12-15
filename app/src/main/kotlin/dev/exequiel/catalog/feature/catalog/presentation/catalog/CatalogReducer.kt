@@ -6,6 +6,7 @@ import dev.exequiel.catalog.core.presentation.toContentState
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilterModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductSortModel
 
 // Transiciones del CatalogState. Funciones puras: reciben el estado y devuelven el nuevo.
 
@@ -28,5 +29,7 @@ internal fun CatalogState.queryChanged(query: String) = copy(filter = filter.cop
 internal fun CatalogState.categorySelected(category: CategoryModel?) = copy(filter = filter.copy(category = category))
 
 internal fun CatalogState.filtersCleared() = copy(filter = ProductFilterModel())
+
+internal fun CatalogState.sortSelected(sort: ProductSortModel) = copy(sort = sort)
 
 internal fun CatalogState.cartQuantitiesChanged(quantities: Map<Int, Int>) = copy(cartQuantities = quantities)

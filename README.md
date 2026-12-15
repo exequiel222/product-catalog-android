@@ -8,8 +8,8 @@ App Android de catálogo de productos con carrito de compras, sobre la
 
 - **Listado** con foto, título, precio en pesos argentinos (hasta 2 decimales) y
   controles para sumar y quitar del carrito.
-- **Búsqueda y filtro por categoría** dentro del listado, y **deslizar para
-  actualizar**.
+- **Búsqueda, filtro por categoría y orden** (por precio o por nombre, en los
+  dos sentidos) dentro del listado, y **deslizar para actualizar**.
 - **Detalle del producto**, desde donde también se agrega al carrito.
 - **Carrito**: sumar, restar y eliminar desde el listado, el detalle o su
   pantalla, que muestra el total de unidades y el importe total. Se puede
@@ -76,7 +76,7 @@ Cobertura con Jacoco; el reporte HTML queda en `app/build/reports/coverage/`:
 ./gradlew createDebugAndroidTestCoverageReport
 ```
 
-Son 112 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
+Son 117 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
 lógica (dominio, datos, ViewModels y reducers). La UI de Compose y la
 navegación no tienen tests.
 
@@ -239,7 +239,7 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 
 ## Estado
 
-- [x] Listado, búsqueda, filtro por categoría y detalle
+- [x] Listado, búsqueda, filtro por categoría, orden y detalle
 - [x] Precios en pesos con la cotización del dólar oficial
 - [x] Carrito con persistencia local
 - [x] Estados de carga, error con reintento y vacío
@@ -248,7 +248,6 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 - [x] Tests unitarios e instrumentados, con cobertura
 - [ ] Caché offline del listado: hoy, sin conexión, el carrito y la cotización
       quedan guardados, pero el listado y el carrito no se pueden ver
-- [ ] Ordenamiento del listado
 - [x] CI y APK de release en Codemagic
 
 ## Marca

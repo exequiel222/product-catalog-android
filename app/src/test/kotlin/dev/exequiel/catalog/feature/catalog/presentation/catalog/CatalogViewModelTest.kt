@@ -7,6 +7,7 @@ import dev.exequiel.catalog.feature.cart.domain.usecase.AddToCartUseCase
 import dev.exequiel.catalog.feature.cart.domain.usecase.ObserveCartQuantitiesUseCase
 import dev.exequiel.catalog.feature.cart.domain.usecase.RemoveFromCartUseCase
 import dev.exequiel.catalog.feature.cart.testing.FakeCartRepository
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductSortModel
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
@@ -91,6 +92,25 @@ class CatalogViewModelTest {
         viewModel.onIntent(CatalogIntent.ClearFiltersClicked)
 
         assertEquals(productsInArs, viewModel.state.value.visibleProducts)
+    }
+
+    @Test
+    fun `the chosen order applies to the filtered products and survives clearing the filters`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.onIntent(CatalogIntent.SortSelected(ProductSortModel.PRICE_HIGH_TO_LOW))
+        viewModel.onIntent(CatalogIntent.CategorySelected(ProductSamples.electronics))
+        assertEquals(
+            listOf(ProductSamples.monitor, ProductSamples.hardDrive).map { it.inArs() },
+            viewModel.state.value.visibleProducts,
+        )
+
+        viewModel.onIntent(CatalogIntent.ClearFiltersClicked)
+        assertEquals(
+            listOf(ProductSamples.monitor, ProductSamples.hardDrive, ProductSamples.ring).map { it.inArs() },
+            viewModel.state.value.visibleProducts,
+        )
     }
 
     @Test

@@ -6,11 +6,13 @@ import dev.exequiel.catalog.core.presentation.dataOrNull
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilterModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductSortModel
 import dev.exequiel.catalog.feature.catalog.domain.model.categories
 
 data class CatalogState(
     val products: ContentState<List<ProductModel>> = ContentState.Loading,
     val filter: ProductFilterModel = ProductFilterModel(),
+    val sort: ProductSortModel = ProductSortModel.DEFAULT,
     /** Unidades en el carrito por id de producto. */
     val cartQuantities: Map<Int, Int> = emptyMap(),
     /** Se está bajando el listado de nuevo, con el actual a la vista. */
@@ -21,8 +23,8 @@ data class CatalogState(
     /** Las categorías para filtrar: las de los productos cargados. */
     val categories: List<CategoryModel> get() = loadedProducts.categories()
 
-    /** Los productos que pasan el filtro. */
-    val visibleProducts: List<ProductModel> get() = filter.apply(loadedProducts)
+    /** Los productos que pasan el filtro, en el orden elegido. */
+    val visibleProducts: List<ProductModel> get() = sort.apply(filter.apply(loadedProducts))
 
     /** Hay productos, pero ninguno coincide con el filtro. */
     val hasNoResults: Boolean get() = loadedProducts.isNotEmpty() && visibleProducts.isEmpty()
@@ -41,6 +43,8 @@ sealed interface CatalogIntent {
     data class CategorySelected(val category: CategoryModel?) : CatalogIntent
 
     data object ClearFiltersClicked : CatalogIntent
+
+    data class SortSelected(val sort: ProductSortModel) : CatalogIntent
 
     data class ProductClicked(val productId: Int) : CatalogIntent
 

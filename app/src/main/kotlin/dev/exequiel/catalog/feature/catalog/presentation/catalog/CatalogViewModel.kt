@@ -33,6 +33,7 @@ class CatalogViewModel(
             is CatalogIntent.QueryChanged -> setState { queryChanged(intent.query) }
             is CatalogIntent.CategorySelected -> setState { categorySelected(intent.category) }
             CatalogIntent.ClearFiltersClicked -> setState { filtersCleared() }
+            is CatalogIntent.SortSelected -> setState { sortSelected(intent.sort) }
             is CatalogIntent.ProductClicked -> sendEffect(CatalogEffect.OpenProductDetail(intent.productId))
             is CatalogIntent.AddToCartClicked -> updateCart { addToCart(intent.productId) }
             is CatalogIntent.RemoveFromCartClicked -> updateCart { removeFromCart(intent.productId) }

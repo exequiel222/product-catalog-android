@@ -539,3 +539,17 @@ Herramienta: Claude Code (Claude Opus 5.5).
   volvió a no recibir parámetros. «Deslizar para actualizar» se mantiene y sólo
   vuelve a pedir el listado. Se sacaron los tests del caché y se sumó uno que
   comprueba que cada pedido va a la API. La decisión quedó en el README.
+
+## 2026-12-15 · Orden del catálogo
+
+- **Pedido:** botones para ordenar el catálogo por precio y alfabéticamente.
+- **Qué hizo la IA:**
+  - `ProductSortModel` en el dominio (predeterminado, precio de menor a mayor y
+    al revés, nombre de A a Z y al revés), aparte del filtro: ordenar no saca
+    productos, así que «Limpiar filtros» lo mantiene.
+  - En la barra del catálogo, un botón «Ordenar» con el `DropdownMenu` de
+    Material, la opción elegida marcada y anunciada por TalkBack; cambiar el
+    orden vuelve la grilla arriba.
+  - Tests del orden (precio, nombre sin distinguir mayúsculas, empates
+    estables) y del ViewModel (el orden se aplica sobre lo filtrado y
+    sobrevive a limpiar los filtros). Textos en español e inglés.
