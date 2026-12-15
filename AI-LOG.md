@@ -315,3 +315,38 @@ Herramienta: Claude Code (Claude Opus 5.5).
     la nueva aparece en 400 ms. Dura lo mismo que antes, 700 ms.
 - **Decisión:** se aplica a toda la app y no sólo al detalle, para que todas las
   pantallas entren y salgan igual.
+
+## 2026-12-15 · Cotización con último valor conocido
+
+- **Pedido:** que una falla de la cotización no rompa el flujo: bajarla apenas
+  arranca la app, guardarla localmente y, en cada uso, usar la guardada y
+  actualizarla; si la actualización falla, queda la última conocida.
+- **Qué hizo la IA:**
+  - Tabla `exchange_rates` en Room (`ExchangeRateEntity` + `ExchangeRateDao`), con
+    la cotización como texto para no perder decimales. La base pasa a la versión
+    2 con una migración automática: quien ya tiene la app no pierde el carrito.
+  - `ExchangeRateRepositoryImpl`: si hay una guardada la devuelve al instante y,
+    si no se bajó en los últimos 15 minutos, pide otra en segundo plano en el
+    `CoroutineScope` de la app. Si ese pedido falla, sigue la guardada. Sólo
+    espera a la red (y puede fallar) la primera vez, cuando no hay nada guardado.
+    Un `Mutex` evita pedidos repetidos si se pide desde varios lugares a la vez.
+  - `RefreshExchangeRateUseCase`, que la app llama al arrancar.
+  - `CoroutineScope` de la app en `coreModule`, con `SupervisorJob`.
+  - Tests del repositorio con fakes de la API y del DAO y un `TestTimeSource`
+    (primera vez, sin conexión, actualización en segundo plano, falla con último
+    valor conocido, no repetir pedidos, volver a pedir después de 15 minutos), y
+    en el dispositivo el DAO y la migración 1 → 2 con `MigrationTestHelper`.
+- **Decisiones:**
+  - La guardada se usa sin esperar a la red (stale-while-revalidate): con señal
+    mala el catálogo no espera el timeout de la cotización. Como la app la baja
+    al arrancar, lo normal es que el catálogo ya la encuentre fresca.
+  - Si nunca se pudo bajar una, el catálogo muestra el error con reintento: sin
+    cotización no hay precios en pesos.
+- **Verificación:** 93 tests unitarios y 7 instrumentados en el teléfono (DAO del
+  carrito, DAO de la cotización y migración 1 → 2). Dos tests del repositorio
+  fallaron al principio: `advanceUntilIdle` no corre las tareas de
+  `backgroundScope`; se cambió por `runCurrent`. En el teléfono: instalar la
+  versión nueva sobre la vieja conservó el carrito y dejó la base en la versión 2
+  con la cotización guardada; sin red, la app abre sin caerse y el refresco de la
+  cotización falla en silencio, y al volver la red «Reintentar» carga el listado
+  con la cotización guardada mientras pide la nueva en segundo plano.

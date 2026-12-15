@@ -1,6 +1,7 @@
 package dev.exequiel.catalog.feature.exchangerate.data.mapper
 
 import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.feature.exchangerate.data.local.ExchangeRateEntity
 import dev.exequiel.catalog.feature.exchangerate.data.remote.DollarRateDto
 import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRateModel
 import java.math.BigDecimal
@@ -10,4 +11,16 @@ fun DollarRateDto.toDomain(): ExchangeRateModel = ExchangeRateModel(
     from = CurrencyModel.USD,
     to = CurrencyModel.ARS,
     rate = BigDecimal.valueOf(sellingPrice),
+)
+
+fun ExchangeRateEntity.toDomain(): ExchangeRateModel = ExchangeRateModel(
+    from = CurrencyModel.valueOf(fromCurrency),
+    to = CurrencyModel.valueOf(toCurrency),
+    rate = BigDecimal(rate),
+)
+
+fun ExchangeRateModel.toEntity(): ExchangeRateEntity = ExchangeRateEntity(
+    fromCurrency = from.name,
+    toCurrency = to.name,
+    rate = rate.toPlainString(),
 )

@@ -10,8 +10,10 @@ App Android de catálogo de productos con carrito de compras, sobre la
 
 - Listado de productos: foto, título, precio en pesos argentinos (máx. 2 decimales) y controles para sumar/quitar del carrito.
   FakeStore da los precios en dólares: se convierten a pesos con la cotización del
-  dólar oficial (precio de venta) de [DolarApi](https://dolarapi.com), que se pide
-  una vez por sesión.
+  dólar oficial (precio de venta) de [DolarApi](https://dolarapi.com). La app la
+  baja al arrancar y la guarda en Room; el catálogo usa la guardada al instante
+  y la actualiza en segundo plano cada 15 minutos. Si la API falla, sigue con la
+  última conocida.
 - Filtro por categoría y búsqueda dentro del listado.
 - Carrito: sumar, restar y eliminar desde el listado, el detalle o su pantalla, que
   muestra el total de unidades y el importe total. Se puede vaciar, con
@@ -66,7 +68,7 @@ Requisitos: JDK 17 y Android SDK 37.
 ./gradlew testDebugUnitTest
 ```
 
-Los tests del DAO del carrito corren contra Room en un dispositivo o emulador:
+Los tests de los DAO y de las migraciones de Room corren en un dispositivo o emulador:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
@@ -80,7 +82,7 @@ Los tests del DAO del carrito corren contra Room en un dispositivo o emulador:
 - [x] Listado + filtros + búsqueda, y detalle del producto
 - [x] Precios convertidos a pesos con la cotización del dólar oficial
 - [x] Carrito + persistencia
-- [x] Tests unitarios (bases, catálogo, cotización, carrito) e instrumentados (DAO)
+- [x] Tests unitarios (bases, catálogo, detalle, cotización, carrito) e instrumentados (DAO y migraciones)
 - [ ] CI
 
 ## Marca

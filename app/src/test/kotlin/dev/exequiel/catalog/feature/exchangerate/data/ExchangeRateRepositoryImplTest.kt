@@ -4,66 +4,123 @@ import dev.exequiel.catalog.core.data.network.createRetrofit
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.AppException
 import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.feature.exchangerate.data.local.ExchangeRateEntity
 import dev.exequiel.catalog.feature.exchangerate.data.remote.ExchangeRateApi
 import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRateModel
+import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateApi
+import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateDao
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Test
 import java.math.BigDecimal
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TestTimeSource
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ExchangeRateRepositoryImplTest {
 
-    private val server = MockWebServer()
-    private lateinit var repository: ExchangeRateRepositoryImpl
+    private val api = FakeExchangeRateApi(sellingPrice = 1000.0)
+    private val dao = FakeExchangeRateDao()
+    private val clock = TestTimeSource()
 
-    @Before
-    fun setUp() {
-        server.start()
-        val api = createRetrofit(baseUrl = server.url("/").toString()).create(ExchangeRateApi::class.java)
-        repository = ExchangeRateRepositoryImpl(api)
+    // El pedido en segundo plano corre en backgroundScope, con el scheduler del test.
+    // runCurrent lo ejecuta; advanceUntilIdle no, porque ignora las tareas de fondo.
+    private fun TestScope.createRepository(api: ExchangeRateApi = this@ExchangeRateRepositoryImplTest.api) =
+        ExchangeRateRepositoryImpl(api = api, dao = dao, appScope = backgroundScope, timeSource = clock)
+
+    private fun usdToArs(rate: String) = ExchangeRateModel(CurrencyModel.USD, CurrencyModel.ARS, BigDecimal(rate))
+
+    private fun saveRate(rate: String) {
+        dao.rates[CurrencyModel.USD.name to CurrencyModel.ARS.name] =
+            ExchangeRateEntity(fromCurrency = "USD", toCurrency = "ARS", rate = rate)
     }
 
-    @After
-    fun tearDown() {
-        server.close()
-    }
+    private fun savedRate(): String? = dao.rates[CurrencyModel.USD.name to CurrencyModel.ARS.name]?.rate
 
-    private fun okResponse() = MockResponse.Builder().body(OFFICIAL_DOLLAR_JSON).build()
+    private suspend fun errorOf(block: suspend () -> Unit): AppError =
+        (runCatching { block() }.exceptionOrNull() as AppException).error
 
     @Test
-    fun `uses the selling price as pesos per dollar`() = runTest {
-        server.enqueue(okResponse())
+    fun `the first time it waits for the api and saves the rate`() = runTest {
+        val repository = createRepository()
 
-        assertEquals(
-            ExchangeRateModel(from = CurrencyModel.USD, to = CurrencyModel.ARS, rate = BigDecimal.valueOf(1655.5)),
-            repository.getUsdToArsRate(),
-        )
+        assertEquals(usdToArs("1000.0"), repository.getUsdToArsRate())
+        assertEquals("1000.0", savedRate())
     }
 
     @Test
-    fun `the rate is requested only once`() = runTest {
-        server.enqueue(okResponse())
+    fun `the first time without connection it fails`() = runTest {
+        api.isOffline = true
+        val repository = createRepository()
 
+        assertEquals(AppError.Network, errorOf { repository.getUsdToArsRate() })
+    }
+
+    @Test
+    fun `with a saved rate it answers right away and updates it in the background`() = runTest {
+        saveRate("900")
+        val repository = createRepository()
+
+        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
+        runCurrent()
+
+        assertEquals("1000.0", savedRate())
+        assertEquals(usdToArs("1000.0"), repository.getUsdToArsRate())
+    }
+
+    @Test
+    fun `if the update fails the last known rate is still used`() = runTest {
+        saveRate("900")
+        api.isOffline = true
+        val repository = createRepository()
+
+        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
+        runCurrent()
+
+        assertEquals("900", savedRate())
+        assertEquals(usdToArs("900"), repository.getUsdToArsRate())
+    }
+
+    @Test
+    fun `a recent rate is not requested again`() = runTest {
+        val repository = createRepository()
+
+        repository.refreshUsdToArsRate()
         repository.getUsdToArsRate()
-        repository.getUsdToArsRate()
+        repository.refreshUsdToArsRate()
+        runCurrent()
 
-        assertEquals(1, server.requestCount)
+        assertEquals(1, api.requestCount)
     }
 
     @Test
-    fun `a failure is not cached, so the next request tries again`() = runTest {
-        server.enqueue(MockResponse.Builder().code(503).build())
-        server.enqueue(okResponse())
+    fun `after a while it is requested again`() = runTest {
+        val repository = createRepository()
+        repository.refreshUsdToArsRate()
 
-        val error = (runCatching { repository.getUsdToArsRate() }.exceptionOrNull() as AppException).error
-        val rate = repository.getUsdToArsRate()
+        clock += ExchangeRateRepositoryImpl.MAX_AGE + 1.minutes
+        api.sellingPrice = 1100.0
+        repository.getUsdToArsRate()
+        runCurrent()
 
-        assertEquals(AppError.Server(503), error)
-        assertEquals(BigDecimal.valueOf(1655.5), rate.rate)
+        assertEquals(2, api.requestCount)
+        assertEquals("1100.0", savedRate())
+    }
+
+    @Test
+    fun `uses the selling price of the api as pesos per dollar`() = runTest {
+        MockWebServer().use { server ->
+            server.start()
+            server.enqueue(MockResponse.Builder().body(OFFICIAL_DOLLAR_JSON).build())
+            val realApi = createRetrofit(baseUrl = server.url("/").toString()).create(ExchangeRateApi::class.java)
+
+            assertEquals(usdToArs("1655.5"), createRepository(realApi).refreshUsdToArsRate())
+        }
     }
 
     private companion object {

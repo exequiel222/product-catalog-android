@@ -18,6 +18,8 @@ class FakeExchangeRateRepository(
         return rate
     }
 
+    override suspend fun refreshUsdToArsRate(): ExchangeRateModel = getUsdToArsRate()
+
     companion object {
         /** Un número redondo para que los precios esperados se lean fácil en los tests. */
         val USD_TO_ARS = ExchangeRateModel(from = CurrencyModel.USD, to = CurrencyModel.ARS, rate = BigDecimal("1000"))

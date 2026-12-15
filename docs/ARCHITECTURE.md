@@ -27,7 +27,7 @@ core/
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
 ├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects,
 │                 BaseQuantityStepper, BaseCartButton, formato de importes, theme/
-└─ di/            coreModule (el OkHttpClient compartido)
+└─ di/            coreModule (el OkHttpClient compartido y el CoroutineScope de la app)
 
 feature/<feature>/
 ├─ domain/
@@ -49,7 +49,7 @@ feature/<feature>/
 └─ di/              xModule
 
 navigation/         AppRouter y AppNavHost: los únicos que conocen todas las features
-database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature
+database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature, y sus migraciones
 ```
 
 Features: `splash` (presentación), `catalog` (listado, filtros y búsqueda),
@@ -147,6 +147,14 @@ XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ XUseCase ──▶
 
 Un error de negocio con código propio se suma a `AppError` cuando aparece el primero.
 
+### Último valor conocido
+
+Un dato del que depende el resto y que cambia poco (hoy, la cotización) no corta
+el flujo cuando la API falla: el repositorio lo guarda en Room, lo devuelve al
+instante y lo actualiza en segundo plano en el `CoroutineScope` de la app. Si la
+actualización falla, sigue valiendo el guardado. Sólo falla si nunca se pudo
+bajar. La app lo baja al arrancar (`ProductCatalogApplication`).
+
 ## Navegación
 
 - Destinos tipados (`@Serializable`), uno por pantalla.
@@ -232,6 +240,7 @@ Una acción se puede seguir de punta a punta con el buscador del IDE:
    `AppRouter` y registrar la feature en `AppNavHost`.
 6. `di`: `xModule`, registrado en `ProductCatalogApplication`.
 7. Tests: reducer, ViewModel (con fakes) y repositorio (MockWebServer o Room en memoria).
+   Si suma una tabla: subir la versión de `AppDatabase`, migración y su test.
 
 ## Lo que no se usa, a propósito
 
