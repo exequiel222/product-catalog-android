@@ -30,6 +30,7 @@ fun CatalogRoute(
         when (effect) {
             is CatalogEffect.OpenProductDetail -> router.openProductDetail(effect.productId)
             CatalogEffect.OpenCart -> router.openCart()
+            CatalogEffect.OpenMenu -> router.openMenu()
             // En su propia corrutina: showSnackbar espera a que el mensaje se vaya, y
             // los efectos que vengan detrás no tienen que esperarlo.
             is CatalogEffect.ShowError -> scope.launch {

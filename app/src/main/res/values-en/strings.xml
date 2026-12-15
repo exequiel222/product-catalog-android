@@ -1,0 +1,67 @@
+<resources>
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_increase_quantity">Add one %1$s</string>
+    <string name="action_decrease_quantity">Remove one %1$s</string>
+
+    <!-- Content states -->
+    <string name="content_loading">Loading</string>
+    <string name="content_empty_message">Nothing to show here.</string>
+
+    <!-- Errors -->
+    <string name="error_network">No connection. Check your internet and try again.</string>
+    <string name="error_unauthorized">You don\'t have permission to see this.</string>
+    <string name="error_not_found">We couldn\'t find what you were looking for.</string>
+    <string name="error_server">The server had a problem. Try again in a few minutes.</string>
+    <string name="error_unknown">Something went wrong. Try again.</string>
+
+    <!-- Splash -->
+    <string name="splash_challenge">Technical challenge · Android</string>
+
+    <!-- Catalog -->
+    <string name="catalog_title">Catalog</string>
+    <string name="catalog_open_menu">Open menu</string>
+    <string name="catalog_search_placeholder">Search products</string>
+    <string name="catalog_clear_search">Clear search</string>
+    <string name="catalog_category_all">All</string>
+    <string name="catalog_empty_message">There are no products yet.</string>
+    <string name="catalog_no_results_message">No products match your search.</string>
+    <string name="catalog_clear_filters">Clear filters</string>
+    <string name="catalog_add_to_cart">Add</string>
+    <string name="catalog_add_to_cart_description">Add %1$s to the cart</string>
+    <plurals name="cart_button_description">
+        <item quantity="one">Cart, %d product</item>
+        <item quantity="other">Cart, %d products</item>
+    </plurals>
+
+    <!-- Product detail -->
+    <string name="product_detail_title">Details</string>
+    <string name="product_detail_add_to_cart">Add to cart</string>
+    <string name="product_detail_in_cart">In the cart</string>
+    <string name="product_detail_description">Description</string>
+
+    <!-- Cart -->
+    <string name="cart_title">Cart</string>
+    <string name="cart_empty_message">Your cart is empty.</string>
+    <string name="cart_empty_action">Browse products</string>
+    <string name="cart_clear">Empty</string>
+    <string name="cart_clear_dialog_title">Empty the cart?</string>
+    <string name="cart_clear_dialog_message">All products will be removed.</string>
+    <string name="cart_delete_item_description">Remove %1$s from the cart</string>
+    <string name="cart_unit_price">%1$s each</string>
+    <string name="cart_total">Total</string>
+    <plurals name="cart_item_count">
+        <item quantity="one">%d product</item>
+        <item quantity="other">%d products</item>
+    </plurals>
+
+    <!-- Settings menu -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_follow_system">System default</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+</resources>

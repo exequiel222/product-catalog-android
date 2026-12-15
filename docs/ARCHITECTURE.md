@@ -25,8 +25,8 @@ es la referencia: para crear una nueva, copiá su forma.
 core/
 ├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (MoneyModel, CurrencyModel)
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
-├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects,
-│                 BaseQuantityStepper, BaseCartButton, formato de importes, theme/
+├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseMessageView,
+│                 BaseObserveEffects, BaseQuantityStepper, BaseCartButton, formato de importes, theme/
 └─ di/            coreModule (el OkHttpClient compartido y el CoroutineScope de la app)
 
 feature/<feature>/
@@ -54,8 +54,8 @@ database/           AppDatabase (Room): registra las entidades y los DAOs de cad
 ```
 
 Features: `splash` (presentación), `catalog` (listado, filtros y búsqueda),
-`productdetail` (detalle de un producto), `cart` (carrito) y `exchangerate`
-(cotización). Cada pantalla de producto es una feature: el detalle tiene su
+`productdetail` (detalle de un producto), `cart` (carrito), `settings` (menú
+lateral con idioma y modo) y `exchangerate` (cotización). Cada pantalla de producto es una feature: el detalle tiene su
 propia API, DTO, modelo, repositorio y caso de uso, aunque pegue a la misma API
 que el listado. Así cada una evoluciona sin tocar a la otra, y el único que las
 une es `AppRouter` (`openProductDetail` del catálogo navega a
@@ -166,6 +166,11 @@ bajar. La app lo baja al arrancar (`ProductCatalogApplication`).
 - Si un ViewModel necesita argumentos de la ruta, los recibe ya resueltos en el
   constructor; el módulo de Koin los saca del `SavedStateHandle`. Así el
   ViewModel no depende de la navegación y se testea sin Android.
+- El menú lateral (`settings`) no es un destino: es el `ModalNavigationDrawer`
+  que envuelve al NavHost. El catálogo lo abre con `CatalogRouter.openMenu()`, y
+  sólo ahí se abre deslizando; en las otras pantallas el borde queda para el
+  gesto de volver. Su ViewModel vive en la Activity, porque cambiar el idioma o
+  el modo la recrea.
 - Las transiciones se definen una sola vez, en `AppNavHost`: un fade sin
   superposición (sale una pantalla y después entra la otra), igual al avanzar y
   al volver, con o sin el gesto predictivo. Ningún destino las cambia.
@@ -186,6 +191,19 @@ Los módulos se listan en `appModules` (`di/AppModules.kt`), que usan la
 `ProductCatalogApplication` y `AppModulesTest`. Ese test verifica que cada
 dependencia tenga su definición: un binding que falta rompe el test, no la app
 al abrir una pantalla.
+
+## Colores
+
+La paleta son los roles de Material 3 en `res/values/colors.xml` (`md_primary`,
+`md_surface_container_low`…), con los mismos nombres en `values-night` para el
+modo oscuro. `CatalogTheme` arma el `ColorScheme` desde esos recursos, y el
+splash del sistema y el fondo de la ventana los usan directo.
+
+- Una pantalla toma los colores de `MaterialTheme.colorScheme`; nunca escribe un
+  `Color(0x…)`, `Color.White` ni similares.
+- Un color que no es un rol de Material (hoy, el fondo blanco de las fotos de
+  producto) va como recurso con nombre propio y una extensión de `ColorScheme`
+  en `theme/` (`productImageBackground`).
 
 ## Política de nombres
 

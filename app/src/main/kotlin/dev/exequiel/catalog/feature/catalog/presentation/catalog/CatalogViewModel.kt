@@ -37,6 +37,7 @@ class CatalogViewModel(
             is CatalogIntent.AddToCartClicked -> updateCart { addToCart(intent.productId) }
             is CatalogIntent.RemoveFromCartClicked -> updateCart { removeFromCart(intent.productId) }
             CatalogIntent.CartClicked -> sendEffect(CatalogEffect.OpenCart)
+            CatalogIntent.MenuClicked -> sendEffect(CatalogEffect.OpenMenu)
             CatalogIntent.RetryClicked -> loadProducts()
         }
     }

@@ -51,6 +51,13 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Arma la lista de idiomas de la app (values, values-en) para que Android 13+
+    // la muestre en sus ajustes de idioma por app. El idioma de values está en
+    // res/resources.properties.
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 room {
@@ -64,6 +71,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.savedstate)
     implementation(libs.androidx.activity.compose)
+    // Idioma por app y modo claro u oscuro elegidos por el usuario.
+    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.navigation.compose)
 
     // Compose
@@ -85,8 +94,9 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
 
-    // Persistencia (carrito y cotización)
+    // Persistencia (carrito y cotización en Room, ajustes en DataStore)
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.datastore.preferences)
     ksp(libs.androidx.room.compiler)
 
     // Imágenes (coil-network-okhttp se registra solo para cargar URLs)

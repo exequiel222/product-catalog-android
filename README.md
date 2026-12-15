@@ -18,8 +18,10 @@ App Android de catálogo de productos con carrito de compras, sobre la
   resultados» con un botón para limpiar los filtros.
 - **Precios en pesos**: FakeStore da los precios en dólares y la app los
   convierte con la cotización del dólar oficial de [DolarApi](https://dolarapi.com).
-- **Modo claro y oscuro**, con color dinámico en Android 12 o superior, y una
-  presentación inicial con la marca de Conexa.
+- **Modo claro y oscuro** con una paleta propia de Material 3, derivada de los
+  colores de Conexa, y una presentación inicial con su marca.
+- **Español e inglés**, y un **menú lateral** para elegir a mano el idioma y el
+  modo claro u oscuro (o seguir al teléfono). La elección se recuerda.
 
 ## Cómo levantar el proyecto
 
@@ -104,6 +106,7 @@ app/src/main/kotlin/dev/exequiel/catalog/
 │  ├─ catalog/        listado, búsqueda y filtros
 │  ├─ productdetail/  detalle del producto
 │  ├─ cart/           carrito y su persistencia
+│  ├─ settings/       menú lateral: idioma y modo claro u oscuro
 │  └─ exchangerate/   cotización del dólar (sin pantallas)
 ├─ navigation/      AppRouter y AppNavHost: los únicos que conocen todas las features
 ├─ database/        AppDatabase (Room) y sus migraciones
@@ -135,12 +138,14 @@ feature están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 | Retrofit + OkHttp | 3.0 · 5.5 | Cliente HTTP de FakeStore y DolarApi; logging de red sólo en debug |
 | kotlinx.serialization | 1.13 | JSON de las APIs y rutas de navegación |
 | Room (con KSP y su plugin de Gradle) | 2.8 | Carrito y cotización guardados; esquema exportado en `app/schemas` |
+| AppCompat | 1.7 | Idioma por app y modo claro u oscuro elegidos en el menú |
+| DataStore Preferences | 1.2 | Guarda el modo claro u oscuro elegido |
 | Koin | 4.2 | Inyección de dependencias, un módulo por feature |
 | Coil | 3.7 | Carga de las imágenes de los productos |
 | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13 · 1.11 · 1.2 | Tests unitarios de casos de uso, ViewModels y flujos |
 | MockWebServer (OkHttp) | 5.5 | Tests de los repositorios contra respuestas HTTP |
 | koin-test | 4.2 | Verifica que cada dependencia tenga su definición |
-| room-testing y AndroidX Test | 2.8 · 1.3 | Tests de los DAO y de la migración en el dispositivo |
+| room-testing y AndroidX Test (runner y JUnit) | 2.8 · 1.7 | Tests de los DAO y de la migración en el dispositivo |
 
 No se usan librerías de mocks: los tests usan fakes escritos a mano.
 
@@ -186,9 +191,30 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 11. **Los argumentos de la ruta llegan resueltos al ViewModel.** El módulo de
     Koin saca el id del producto de la ruta, y el ViewModel se testea sin
     `SavedStateHandle` ni navegación.
-12. **Una sola transición entre pantallas**, definida en `AppNavHost`: un fade
+12. **Una paleta de marca, sin colores en el código.** Los roles de Material 3
+    (claro y oscuro) se generaron por tonos a partir del cian, el violeta y el
+    azul marino de Conexa, y todos los pares de texto y fondo pasan el contraste
+    AA. Viven en `colors.xml` y `values-night`: los leen el tema de Compose, el
+    splash del sistema y la ventana, y ninguna pantalla define un color. No se
+    usa el color dinámico, para que la app tenga la misma identidad en todos
+    los teléfonos.
+13. **Idioma y modo con las APIs de AppCompat.** El idioma se aplica con
+    `AppCompatDelegate.setApplicationLocales`, la API de Google para el idioma
+    por app: en Android 13 o superior lo guarda el sistema y aparece en sus
+    ajustes, y antes lo guarda AppCompat. El modo se aplica con
+    `setDefaultNightMode`, que cambia la configuración de la Activity: así los
+    colores de `values-night` siguen al modo elegido y no al del teléfono. El
+    modo se guarda en DataStore y se aplica al arrancar, antes de la primera
+    pantalla, para que no se vea el cambio. Los datos de FakeStore (títulos,
+    descripciones y categorías) llegan en inglés y no se traducen.
+14. **Dependencias justas.** Cada una se usa en el código: se sacaron las que
+    no tenían uso (Espresso, los tests de UI de Compose) y las que vienen vacías
+    desde que su API pasó a la librería base (`core-ktx`, `lifecycle-runtime-ktx`,
+    `room-ktx`). Koin usa `koin-compose-viewmodel` y no `koin-android`, que
+    traía AppCompat y Fragment sólo para registrar el `Context`.
+15. **Una sola transición entre pantallas**, definida en `AppNavHost`: un fade
     sin superposición, igual al avanzar y al volver.
-13. **Tests que cuidan reglas.** Cada test cubre una regla que podría romperse
+16. **Tests que cuidan reglas.** Cada test cubre una regla que podría romperse
     sin que nadie lo note: un cálculo, un error, una carrera entre pedidos. Para
     cada uno se comprobó que falla si se rompe a propósito el código que cuida.
 
@@ -198,12 +224,12 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
 - [x] Precios en pesos con la cotización del dólar oficial
 - [x] Carrito con persistencia local
 - [x] Estados de carga, error con reintento y vacío
-- [x] Modo oscuro
+- [x] Modo oscuro, y menú para elegir el modo y el idioma
+- [x] Español e inglés
 - [x] Tests unitarios e instrumentados, con cobertura
 - [ ] Caché offline del listado: hoy, sin conexión, el carrito y la cotización
       quedan guardados, pero el listado y el carrito no se pueden ver
 - [ ] Ordenamiento del listado
-- [ ] Inglés (hoy la app está sólo en español)
 - [ ] CI y APK de release
 
 ## Marca

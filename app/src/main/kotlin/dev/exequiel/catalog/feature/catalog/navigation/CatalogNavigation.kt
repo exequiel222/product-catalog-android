@@ -16,6 +16,9 @@ interface CatalogRouter {
     fun openProductDetail(productId: Int)
 
     fun openCart()
+
+    /** El menú lateral con el idioma y el modo claro u oscuro. */
+    fun openMenu()
 }
 
 fun NavGraphBuilder.catalogDestinations(router: CatalogRouter) {

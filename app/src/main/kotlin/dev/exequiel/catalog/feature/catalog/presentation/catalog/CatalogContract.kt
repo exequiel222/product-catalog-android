@@ -48,6 +48,8 @@ sealed interface CatalogIntent {
 
     data object CartClicked : CatalogIntent
 
+    data object MenuClicked : CatalogIntent
+
     data object RetryClicked : CatalogIntent
 }
 
@@ -56,6 +58,8 @@ sealed interface CatalogEffect {
     data class OpenProductDetail(val productId: Int) : CatalogEffect
 
     data object OpenCart : CatalogEffect
+
+    data object OpenMenu : CatalogEffect
 
     /** Un cambio del carrito no se pudo guardar o leer. */
     data class ShowError(val error: AppError) : CatalogEffect

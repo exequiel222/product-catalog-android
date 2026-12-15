@@ -14,7 +14,10 @@ import dev.exequiel.catalog.feature.splash.navigation.SplashRouter
  * El único que conoce todos los destinos: implementa el router de cada feature.
  * Cuando se sume una feature, se agrega su interfaz acá.
  */
-class AppRouter(private val navController: NavHostController) : SplashRouter, CatalogRouter, ProductDetailRouter, CartRouter {
+class AppRouter(
+    private val navController: NavHostController,
+    private val onOpenMenu: () -> Unit,
+) : SplashRouter, CatalogRouter, ProductDetailRouter, CartRouter {
 
     override fun openCatalog() {
         navController.navigate(CatalogDestination) {
@@ -30,6 +33,9 @@ class AppRouter(private val navController: NavHostController) : SplashRouter, Ca
     override fun openCart() {
         navController.navigate(CartDestination) { launchSingleTop = true }
     }
+
+    /** El menú no es un destino: es el drawer que envuelve al NavHost. */
+    override fun openMenu() = onOpenMenu()
 
     /** Nunca saca la última pantalla: un NavHost vacío deja la app en blanco. */
     override fun goBack() {

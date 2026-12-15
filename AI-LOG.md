@@ -403,3 +403,96 @@ Herramienta: Claude Code (Claude Opus 5.5).
   era la lectura del carrito que falla en el catálogo y en el detalle: sumó un
   test en cada uno (se muestra el error y la pantalla sigue con su contenido) y
   comprobó que fallan si el error se ignora o si tumba la pantalla. 107 tests.
+
+## 2026-12-15 · UI con las pautas de Material 3
+
+- **Pedido:** la UI se veía desabrida. Mejorarla con Material Design y sus
+  recomendaciones de UI/UX, sin componentes propios.
+- **Diagnóstico de la IA** sobre capturas del teléfono: tarjetas grises
+  (`Card` relleno) que aplanaban la jerarquía, miniaturas de 72 dp en una lista
+  de una columna, búsqueda con un `OutlinedTextField` sin botón para borrar,
+  chips sin check de selección, estados vacíos y de error sólo con texto, y
+  barras armadas a mano.
+- **Qué hizo la IA**, sólo con componentes de Material 3:
+  - Catálogo en `LazyVerticalGrid` adaptable (tarjetas de 160 dp como mínimo:
+    dos columnas en un teléfono, más en una tablet), con `ElevatedCard`, la foto
+    cuadrada arriba y el título siempre en dos líneas para alinear las filas.
+  - Búsqueda con la forma, el alto y el color de la barra de búsqueda de
+    Material, con botón para borrar, y `FilterChip` con el check en el
+    seleccionado. Al cambiar el filtro, la grilla vuelve arriba.
+  - `BaseMessageView` en `core`: ícono, mensaje y acción para vacío, sin
+    resultados y error (sin conexión muestra otro ícono). El carrito vacío
+    ofrece «Ver productos».
+  - Barras superiores que se tiñen al hacer scroll (`pinnedScrollBehavior`) y
+    `BottomAppBar` en el detalle y el resumen del carrito.
+  - Detalle con la sección «Descripción» separada por un `HorizontalDivider`, y
+    formas del tema (`shapes`) en lugar de radios fijos.
+- **Decisión:** se mantiene el color dinámico (Material You), que es lo que
+  recomienda Google.
+- **Corrección tras probar en el teléfono:** el `SearchBar` de Material 3 1.5
+  (con `SearchBarState`), cerrado, no abre el teclado: sólo expande una pantalla
+  de sugerencias, que esta app no usa; y la versión anterior está deprecada. Se
+  reemplazó por un `TextField` con `CircleShape`, el alto de
+  `SearchBarDefaults.InputFieldHeight` y el color `surfaceContainerHigh`. Además,
+  al elegir una categoría la grilla quedaba a mitad de la lista: ahora vuelve
+  arriba al cambiar el filtro (no al componer, para conservar la posición al
+  volver del detalle).
+- **Verificación:** compila sin warnings y pasan los 107 tests. En el teléfono,
+  en claro y oscuro: grilla de dos columnas, búsqueda con teclado y ✕, chips con
+  check, detalle con «Descripción» y barra tintada al scrollear, carrito, vaciar
+  con confirmación, carrito vacío con «Ver productos» y sin conexión con su ícono
+  y «Reintentar».
+
+## 2026-12-15 · Paleta de marca para claro y oscuro
+
+- **Pedido:** elegir una paleta y aplicarla para que la app quede linda en los
+  dos modos, sin nada hardcodeado en la app.
+- **Qué hizo la IA:**
+  - Generó los roles de Material 3 para claro y oscuro por tonos (L* de CIELAB,
+    el mismo eje de tono que usa Material) a partir de los colores de Conexa:
+    primario desde el cian (azul petróleo `#00677E` en claro, cian `#40D7FF` en
+    oscuro), terciario desde el violeta y neutros desde el azul marino. Midió el
+    contraste: todos los pares de texto y fondo pasan AA (el más bajo, 5,9:1).
+  - La paleta vive sólo en `colors.xml` y `values-night`; `CatalogTheme` arma el
+    `ColorScheme` desde esos recursos y el splash del sistema usa la misma
+    superficie. Se borró la paleta violeta de la plantilla y el color dinámico.
+  - Quitó los colores del código: el fondo de las fotos pasó a un recurso con
+    una extensión `ColorScheme.productImageBackground`, y la línea inferior
+    de la búsqueda toma el color del contenedor en lugar de `Color.Transparent`. También los textos fijos de dos previews.
+  - Documentó la regla en ARCHITECTURE («Colores») y la decisión en el README.
+
+## 2026-12-15 · UI más prolija y dependencias justas
+
+- **Pedido:** que la app se vea más profesional, sólo en la UI, y sacar las
+  dependencias innecesarias.
+- **Qué hizo la IA:**
+  - UI: títulos en semibold, tarjetas con contorno en lugar de sombra, la
+    categoría como etiqueta en el color primario, los precios en el color del
+    texto y la foto del detalle a lo ancho.
+  - Dependencias: buscó en el código el uso de cada una y leyó los POM en la
+    caché de Gradle. Sacó Espresso y los tests de UI de Compose (sin uso), y
+    `core-ktx`, `lifecycle-runtime-ktx` y `room-ktx`, que hoy son artefactos
+    vacíos. Cambió `koin-android` (traía AppCompat y Fragment sólo por
+    `androidContext`) por un `single<Context>`, y `koin-androidx-compose` por
+    `koin-compose-viewmodel`, que es donde está `koinViewModel`. Declaró el
+    runner de los tests instrumentados, que antes llegaba por Espresso. El APK
+    de debug bajó de 25,0 a 21,4 MB.
+
+## 2026-12-15 · Inglés y menú de ajustes
+
+- **Pedido:** varios idiomas y un menú lateral para elegir a mano el idioma y el
+  modo claro u oscuro.
+- **Qué hizo la IA:**
+  - Tradujo todos los textos al inglés (`values-en`) y marcó como no
+    traducibles el nombre de la app, la marca y los nombres de los idiomas.
+  - Creó la feature `settings` con sus capas: modelos, repositorio, casos de
+    uso, ViewModel MVI y el drawer con `NavigationDrawerItem` de Material.
+  - Idioma con `AppCompatDelegate.setApplicationLocales` y `generateLocaleConfig`
+    (Android 13+ lo muestra en sus ajustes). El modo, con `setDefaultNightMode`
+    y guardado en DataStore, se aplica en el arranque para no parpadear.
+    Por eso volvió AppCompat, ahora declarado y usado.
+  - Tests del ViewModel: muestra lo guardado, guarda y marca lo elegido, no
+    reaplica lo que ya estaba (recrearía la pantalla) y, si falla, mantiene lo
+    anterior y muestra el error.
+  - Verificó en el teléfono el cambio en vivo, que se recuerda al reabrir la
+    app (el splash ya sale en inglés y oscuro), y dejó el teléfono como estaba.
