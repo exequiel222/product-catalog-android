@@ -129,3 +129,30 @@ Herramienta: Claude Code (Claude Opus 5.5).
   «sin resultados» y su botón (se sumó `imePadding`), y la tecla «Buscar» no
   hacía nada (ahora cierra el teclado: el filtro ya se aplica mientras se
   escribe).
+
+## 2026-12-15 · Precios en pesos con la cotización del dólar
+
+- **Pedido:** la consigna pide el precio en pesos y FakeStore lo da en dólares.
+  Convertirlo con la cotización de una API pública, respetando la arquitectura.
+- **Qué hizo la IA:**
+  - `Money` pasó a llevar su moneda (`Currency`): no se puede sumar dólares con
+    pesos ni mostrar un precio en dólares como si fueran pesos.
+  - Feature `exchangerate`, sólo con dominio y datos: `ExchangeRate.convert`
+    (redondeo al centavo), su repositorio y la API de DolarApi.
+  - Los casos de uso del catálogo piden productos y cotización en paralelo y
+    devuelven los precios en pesos. La conversión es del modelo
+    (`Product.convertedWith`).
+  - `core` dejó de crear un Retrofit único: da sólo el `OkHttpClient`, y cada API
+    declara su URL base.
+- **Decisiones:**
+  - Dólar oficial, precio de venta: es lo que paga quien compra en pesos algo que
+    cuesta dólares. Cambiar de cotización es cambiar el endpoint.
+  - La cotización se pide una vez por sesión y queda en memoria: listado y
+    detalle muestran los mismos precios, y el detalle no hace otro pedido. Si
+    falla no se guarda, y «Reintentar» vuelve a pedirla.
+  - Sin cotización no se muestran productos: la pantalla muestra el error con
+    reintento, en lugar de mostrar precios en otra moneda.
+- **Verificación:** compila sin warnings y pasan los 55 tests (se sumaron los de
+  la conversión, la caché de la cotización y los casos de uso).
+  En el teléfono: precios en pesos que coinciden con la venta del día, y un solo
+  pedido a DolarApi aunque se abra el detalle.

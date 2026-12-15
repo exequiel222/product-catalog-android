@@ -6,6 +6,8 @@ import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductUseCase
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
+import dev.exequiel.catalog.feature.catalog.testing.inArs
+import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
 import dev.exequiel.catalog.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -22,14 +24,15 @@ class ProductDetailViewModelTest {
 
     private val repository = FakeProductRepository()
 
-    private fun createViewModel(productId: Int) = ProductDetailViewModel(productId, GetProductUseCase(repository))
+    private fun createViewModel(productId: Int) =
+        ProductDetailViewModel(productId, GetProductUseCase(repository, FakeExchangeRateRepository()))
 
     @Test
     fun `loads the product of the route`() = runTest {
         val viewModel = createViewModel(ProductSamples.ring.id)
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.ring), viewModel.state.value.product)
+        assertEquals(ContentState.Content(ProductSamples.ring.inArs()), viewModel.state.value.product)
     }
 
     @Test
@@ -50,7 +53,7 @@ class ProductDetailViewModelTest {
         viewModel.onIntent(ProductDetailIntent.RetryClicked)
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.monitor), viewModel.state.value.product)
+        assertEquals(ContentState.Content(ProductSamples.monitor.inArs()), viewModel.state.value.product)
     }
 
     @Test

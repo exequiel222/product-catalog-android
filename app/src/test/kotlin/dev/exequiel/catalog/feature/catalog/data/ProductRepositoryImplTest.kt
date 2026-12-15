@@ -3,6 +3,7 @@ package dev.exequiel.catalog.feature.catalog.data
 import dev.exequiel.catalog.core.data.network.createRetrofit
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.AppException
+import dev.exequiel.catalog.core.domain.model.Currency
 import dev.exequiel.catalog.core.domain.model.Money
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.domain.model.Category
@@ -47,7 +48,7 @@ class ProductRepositoryImplTest {
                     id = 1,
                     title = "Backpack",
                     description = "Fits a 15 inch laptop",
-                    price = Money(10995),
+                    price = Money(10995, Currency.USD),
                     category = Category("men's clothing"),
                     imageUrl = "https://example.com/1.png",
                 ),

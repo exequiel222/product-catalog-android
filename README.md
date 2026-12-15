@@ -10,6 +10,9 @@ App Android de catálogo de productos con carrito de compras, sobre la
 ## Funcionalidades previstas
 
 - Listado de productos: foto, título, precio en pesos argentinos (máx. 2 decimales) y controles para sumar/quitar del carrito.
+  FakeStore da los precios en dólares: se convierten a pesos con la cotización del
+  dólar oficial (precio de venta) de [DolarApi](https://dolarapi.com), que se pide
+  una vez por sesión.
 - Filtro por categoría y búsqueda dentro del listado.
 - Carrito: sumar, restar y eliminar; total de ítems e importe total.
 - Persistencia local del carrito.
@@ -22,7 +25,7 @@ App Android de catálogo de productos con carrito de compras, sobre la
 | Lenguaje | Kotlin 2.5 |
 | UI | Jetpack Compose (Material 3, BOM 2026.12) |
 | Asincronismo | Coroutines + Flow |
-| Red | Retrofit 3 + OkHttp 5 + kotlinx.serialization |
+| Red | Retrofit 3 + OkHttp 5 + kotlinx.serialization (FakeStore API y DolarApi) |
 | Navegación | Navigation Compose 2.10 (rutas type-safe) |
 | DI | Koin 4.2 |
 | Persistencia | Room 2.8 (KSP) |
@@ -62,6 +65,7 @@ Requisitos: JDK 17 y Android SDK 37.
 - [x] Dependencias del stack
 - [x] Arquitectura por features y capas (bases en `core/`)
 - [x] Listado + filtros + búsqueda, y detalle del producto
+- [x] Precios convertidos a pesos con la cotización del dólar oficial
 - [ ] Carrito + persistencia
 - [ ] Tests (bases, catálogo) y CI
 

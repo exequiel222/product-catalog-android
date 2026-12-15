@@ -23,7 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
-import dev.exequiel.catalog.core.presentation.toArsText
+import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.catalog.domain.model.Product
 import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
 
@@ -67,7 +67,7 @@ fun ProductCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    text = product.price.toArsText(),
+                    text = product.price.toDisplayText(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )

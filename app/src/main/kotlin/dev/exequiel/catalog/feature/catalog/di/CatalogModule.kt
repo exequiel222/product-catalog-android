@@ -2,6 +2,7 @@ package dev.exequiel.catalog.feature.catalog.di
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
+import dev.exequiel.catalog.core.data.network.createRetrofit
 import dev.exequiel.catalog.feature.catalog.data.ProductRepositoryImpl
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.domain.repository.ProductRepository
@@ -16,10 +17,11 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import retrofit2.Retrofit
 
 val catalogModule = module {
-    single<ProductApi> { get<Retrofit>().create(ProductApi::class.java) }
+    single<ProductApi> {
+        createRetrofit(baseUrl = ProductApi.BASE_URL, client = get()).create(ProductApi::class.java)
+    }
     singleOf(::ProductRepositoryImpl) { bind<ProductRepository>() }
 
     factoryOf(::GetProductsUseCase)

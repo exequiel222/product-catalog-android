@@ -6,6 +6,8 @@ import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
+import dev.exequiel.catalog.feature.catalog.testing.inArs
+import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
 import dev.exequiel.catalog.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -22,7 +24,10 @@ class CatalogViewModelTest {
 
     private val repository = FakeProductRepository()
 
-    private fun createViewModel() = CatalogViewModel(GetProductsUseCase(repository))
+    private fun createViewModel() =
+        CatalogViewModel(GetProductsUseCase(repository, FakeExchangeRateRepository()))
+
+    private val productsInArs = ProductSamples.all.map { it.inArs() }
 
     @Test
     fun `starts loading and then shows the products`() = runTest {
@@ -31,7 +36,7 @@ class CatalogViewModelTest {
 
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.all), viewModel.state.value.products)
+        assertEquals(ContentState.Content(productsInArs), viewModel.state.value.products)
     }
 
     @Test
@@ -56,7 +61,7 @@ class CatalogViewModelTest {
         assertEquals(ContentState.Loading, viewModel.state.value.products)
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.all), viewModel.state.value.products)
+        assertEquals(ContentState.Content(productsInArs), viewModel.state.value.products)
     }
 
     @Test
@@ -67,11 +72,11 @@ class CatalogViewModelTest {
         viewModel.onIntent(CatalogIntent.CategorySelected(ProductSamples.electronics))
         viewModel.onIntent(CatalogIntent.QueryChanged("monitor"))
 
-        assertEquals(listOf(ProductSamples.monitor), viewModel.state.value.visibleProducts)
+        assertEquals(listOf(ProductSamples.monitor.inArs()), viewModel.state.value.visibleProducts)
 
         viewModel.onIntent(CatalogIntent.ClearFiltersClicked)
 
-        assertEquals(ProductSamples.all, viewModel.state.value.visibleProducts)
+        assertEquals(productsInArs, viewModel.state.value.visibleProducts)
     }
 
     @Test

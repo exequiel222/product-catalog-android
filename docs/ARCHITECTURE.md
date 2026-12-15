@@ -23,10 +23,10 @@ es la referencia: para crear una nueva, copiá su forma.
 
 ```
 core/
-├─ domain/        AppError, DataResult, UseCase, FlowUseCase, model/Money
-├─ data/          safeCall (excepciones → AppError), network/
-├─ presentation/  MviViewModel, ContentState, ContentStateLayout, ObserveEffects, theme/
-└─ di/            coreModule
+├─ domain/        AppError, DataResult, UseCase, FlowUseCase, model/ (Money, Currency)
+├─ data/          safeCall (excepciones → AppError), network/createRetrofit
+├─ presentation/  MviViewModel, ContentState, ContentStateLayout, ObserveEffects, formato de importes, theme/
+└─ di/            coreModule (el OkHttpClient compartido)
 
 feature/<feature>/
 ├─ domain/
@@ -47,6 +47,9 @@ feature/<feature>/
 navigation/         AppRouter y AppNavHost: los únicos que conocen todas las features
 ```
 
+Una feature puede no tener pantallas: `exchangerate` sólo tiene `domain`, `data`
+y `di`, y la usa el catálogo a través de su dominio.
+
 ## Reglas de dependencia
 
 ```
@@ -58,6 +61,8 @@ presentation ──▶ domain ◀── data
   dónde vienen los datos.
 - `presentation` usa casos de uso y modelos de dominio; nunca repositorios ni DTOs.
 - Una feature puede usar el `domain` de otra, nunca su `presentation` ni su `data`.
+  Ejemplo: los casos de uso del catálogo usan `ExchangeRateRepository` para
+  convertir los precios.
 
 ## Qué va dónde
 
@@ -70,6 +75,10 @@ presentation ──▶ domain ◀── data
 
 Los modelos son inmutables: las transiciones devuelven una copia. No hay un
 modelo de UI aparte salvo que una pantalla necesite una forma muy distinta.
+
+Los importes son `Money` (centavos + moneda), nunca `Double`. Sumar monedas
+distintas o convertir con la cotización equivocada falla con `require`: es un
+error de programación, no del usuario.
 
 ## Flujo de una pantalla
 
@@ -123,7 +132,10 @@ Un error de negocio con código propio se suma a `AppError` cuando aparece el pr
 
 ## Inyección de dependencias (Koin)
 
-Un módulo por feature, con la DSL de constructores:
+Un módulo por feature, con la DSL de constructores. `coreModule` sólo da el
+`OkHttpClient`; cada API declara su `BASE_URL` y su módulo arma el Retrofit con
+`createRetrofit`, así no hacen falta calificadores para distinguir APIs.
+
 
 - repositorios: `singleOf(::XRepositoryImpl) { bind<XRepository>() }`
 - casos de uso: `factoryOf(::XUseCase)`

@@ -31,7 +31,7 @@ import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.ContentStateLayout
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
-import dev.exequiel.catalog.core.presentation.toArsText
+import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.catalog.domain.model.Product
 import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
 import dev.exequiel.catalog.feature.catalog.presentation.component.displayName
@@ -96,7 +96,7 @@ private fun ProductDetailContent(product: Product, modifier: Modifier = Modifier
         )
         Text(text = product.title, style = MaterialTheme.typography.headlineSmall)
         Text(
-            text = product.price.toArsText(),
+            text = product.price.toDisplayText(),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
         )
