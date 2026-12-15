@@ -52,6 +52,14 @@ navigation/         AppRouter y AppNavHost: los únicos que conocen todas las fe
 database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature
 ```
 
+Features: `splash` (presentación), `catalog` (listado, filtros y búsqueda),
+`productdetail` (detalle de un producto), `cart` (carrito) y `exchangerate`
+(cotización). Cada pantalla de producto es una feature: el detalle tiene su
+propia API, DTO, modelo, repositorio y caso de uso, aunque pegue a la misma API
+que el listado. Así cada una evoluciona sin tocar a la otra, y el único que las
+une es `AppRouter` (`openProductDetail` del catálogo navega a
+`ProductDetailDestination`).
+
 Una feature tiene sólo las capas que usa: `exchangerate` no tiene pantallas
 (sólo `domain`, `data` y `di`) y la usa el catálogo a través de su dominio;
 `splash` es sólo una pantalla, sin ViewModel, porque no tiene estado ni acciones
@@ -74,8 +82,8 @@ presentation ──▶ domain ◀── data
 - Una feature puede usar el `domain` de otra, nunca su `presentation` ni su `data`.
   Ejemplos: los casos de uso del catálogo usan `ExchangeRateRepository` para
   convertir los precios; el carrito usa `GetProductsUseCase` para armar sus
-  ítems con los mismos precios del listado, y el listado usa los casos de uso
-  del carrito para sus controles.
+  ítems con los mismos precios del listado, el listado usa los casos de uso
+  del carrito para sus controles, y el detalle usa `CategoryModel` del catálogo.
 - Un caso de uso puede usar otro: adentro de `execute` lo desenvuelve con
   `getOrThrow()`, y si falla el error sigue viaje como `AppException`.
 

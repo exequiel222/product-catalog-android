@@ -255,3 +255,28 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Decisión:** un solo `ui` por feature, con una carpeta por pantalla adentro, en
   lugar de un `ui` dentro de cada pantalla: así todo lo visual de la feature está
   en un lugar y los componentes compartidos tienen dónde ir.
+
+## 2026-12-15 · El detalle de producto como feature propia
+
+- **Pedido:** que el detalle no esté adentro del catálogo sino que sea una feature
+  independiente y completa, como las demás.
+- **Qué hizo la IA:**
+  - Creó `feature/productdetail` con todas las capas: `ProductDetailModel`,
+    `ProductDetailRepository` y `GetProductDetailUseCase` (precio en pesos);
+    `ProductDetailApi` (`products/{id}`), `ProductDetailDto`, su mapper y
+    `ProductDetailRepositoryImpl`; `ProductDetailDestination` y
+    `ProductDetailRouter`; y `productDetailModule`.
+  - Movió el contrato, el reducer, el ViewModel, la ruta y la pantalla, con datos
+    de preview propios.
+  - Sacó del catálogo todo lo del detalle: `getProduct` de la API y del
+    repositorio, `GetProductUseCase`, el destino y `goBack` de `CatalogRouter`,
+    que ya no lo usaba.
+  - `displayName` pasó de una extensión de la UI del catálogo a `CategoryModel`,
+    porque la usan las dos features y una no puede importar la UI de la otra.
+  - Tests propios: caso de uso (pesos, sin cotización, inexistente), repositorio
+    con MockWebServer (mapeo y ruta, 404, sin conexión) y el ViewModel con un fake
+    del detalle. Sumó un test de `displayName`.
+- **Decisión:** el detalle tiene su propio DTO y modelo aunque hoy tengan los
+  mismos campos que los del listado. Compartirlos obligaría al detalle a usar el
+  `data` del catálogo, que las reglas no permiten, y ata los dos contratos: si el
+  detalle suma el rating, el listado no se entera.

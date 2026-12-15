@@ -15,9 +15,4 @@ class FakeProductRepository(
         error?.let { throw AppException(it) }
         return products
     }
-
-    override suspend fun getProduct(id: Int): ProductModel {
-        error?.let { throw AppException(it) }
-        return products.find { it.id == id } ?: throw AppException(AppError.NotFound)
-    }
 }

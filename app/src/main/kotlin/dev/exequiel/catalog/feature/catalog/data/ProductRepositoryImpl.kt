@@ -26,7 +26,4 @@ class ProductRepositoryImpl(
         cachedProducts
             ?: safeCall { api.getProducts().map(ProductDto::toDomain) }.also { cachedProducts = it }
     }
-
-    override suspend fun getProduct(id: Int): ProductModel =
-        safeCall { api.getProduct(id).toDomain() }
 }

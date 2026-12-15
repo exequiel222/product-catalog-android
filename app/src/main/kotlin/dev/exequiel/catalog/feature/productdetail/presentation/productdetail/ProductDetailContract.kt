@@ -1,10 +1,10 @@
-package dev.exequiel.catalog.feature.catalog.presentation.productdetail
+package dev.exequiel.catalog.feature.productdetail.presentation.productdetail
 
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
+import dev.exequiel.catalog.feature.productdetail.domain.model.ProductDetailModel
 
 data class ProductDetailState(
-    val product: ContentState<ProductModel> = ContentState.Loading,
+    val product: ContentState<ProductDetailModel> = ContentState.Loading,
 )
 
 /** Lo que hizo el usuario en el detalle. */

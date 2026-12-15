@@ -5,7 +5,8 @@ import dev.exequiel.catalog.feature.cart.navigation.CartDestination
 import dev.exequiel.catalog.feature.cart.navigation.CartRouter
 import dev.exequiel.catalog.feature.catalog.navigation.CatalogDestination
 import dev.exequiel.catalog.feature.catalog.navigation.CatalogRouter
-import dev.exequiel.catalog.feature.catalog.navigation.ProductDetailDestination
+import dev.exequiel.catalog.feature.productdetail.navigation.ProductDetailDestination
+import dev.exequiel.catalog.feature.productdetail.navigation.ProductDetailRouter
 import dev.exequiel.catalog.feature.splash.navigation.SplashDestination
 import dev.exequiel.catalog.feature.splash.navigation.SplashRouter
 
@@ -13,7 +14,7 @@ import dev.exequiel.catalog.feature.splash.navigation.SplashRouter
  * El único que conoce todos los destinos: implementa el router de cada feature.
  * Cuando se sume una feature, se agrega su interfaz acá.
  */
-class AppRouter(private val navController: NavHostController) : SplashRouter, CatalogRouter, CartRouter {
+class AppRouter(private val navController: NavHostController) : SplashRouter, CatalogRouter, ProductDetailRouter, CartRouter {
 
     override fun openCatalog() {
         navController.navigate(CatalogDestination) {

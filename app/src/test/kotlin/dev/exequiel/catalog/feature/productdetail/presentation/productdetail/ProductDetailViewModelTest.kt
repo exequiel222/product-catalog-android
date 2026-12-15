@@ -1,13 +1,13 @@
-package dev.exequiel.catalog.feature.catalog.presentation.productdetail
+package dev.exequiel.catalog.feature.productdetail.presentation.productdetail
 
 import app.cash.turbine.test
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductUseCase
-import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
-import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
-import dev.exequiel.catalog.feature.catalog.testing.inArs
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
+import dev.exequiel.catalog.feature.productdetail.domain.usecase.GetProductDetailUseCase
+import dev.exequiel.catalog.feature.productdetail.testing.FakeProductDetailRepository
+import dev.exequiel.catalog.feature.productdetail.testing.ProductDetailSamples
+import dev.exequiel.catalog.feature.productdetail.testing.inArs
 import dev.exequiel.catalog.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -22,17 +22,17 @@ class ProductDetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val repository = FakeProductRepository()
+    private val repository = FakeProductDetailRepository()
 
     private fun createViewModel(productId: Int) =
-        ProductDetailViewModel(productId, GetProductUseCase(repository, FakeExchangeRateRepository()))
+        ProductDetailViewModel(productId, GetProductDetailUseCase(repository, FakeExchangeRateRepository()))
 
     @Test
     fun `loads the product of the route`() = runTest {
-        val viewModel = createViewModel(ProductSamples.ring.id)
+        val viewModel = createViewModel(ProductDetailSamples.ring.id)
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.ring.inArs()), viewModel.state.value.product)
+        assertEquals(ContentState.Content(ProductDetailSamples.ring.inArs()), viewModel.state.value.product)
     }
 
     @Test
@@ -46,19 +46,19 @@ class ProductDetailViewModelTest {
     @Test
     fun `retrying after a failure loads the product`() = runTest {
         repository.error = AppError.Server(503)
-        val viewModel = createViewModel(ProductSamples.monitor.id)
+        val viewModel = createViewModel(ProductDetailSamples.monitor.id)
         advanceUntilIdle()
 
         repository.error = null
         viewModel.onIntent(ProductDetailIntent.RetryClicked)
         advanceUntilIdle()
 
-        assertEquals(ContentState.Content(ProductSamples.monitor.inArs()), viewModel.state.value.product)
+        assertEquals(ContentState.Content(ProductDetailSamples.monitor.inArs()), viewModel.state.value.product)
     }
 
     @Test
     fun `back goes back`() = runTest {
-        val viewModel = createViewModel(ProductSamples.ring.id)
+        val viewModel = createViewModel(ProductDetailSamples.ring.id)
 
         viewModel.effects.test {
             viewModel.onIntent(ProductDetailIntent.BackClicked)

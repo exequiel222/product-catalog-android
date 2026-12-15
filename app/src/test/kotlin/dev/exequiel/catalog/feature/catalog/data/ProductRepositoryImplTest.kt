@@ -78,13 +78,6 @@ class ProductRepositoryImplTest {
     }
 
     @Test
-    fun `a missing product becomes AppError NotFound`() = runTest {
-        server.enqueue(MockResponse.Builder().code(404).build())
-
-        assertEquals(AppError.NotFound, errorOf { repository.getProduct(99) })
-    }
-
-    @Test
     fun `no connection becomes AppError Network`() = runTest {
         server.close()
 

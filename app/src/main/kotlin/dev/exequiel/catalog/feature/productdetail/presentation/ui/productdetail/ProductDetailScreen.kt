@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.feature.catalog.presentation.ui.productdetail
+package dev.exequiel.catalog.feature.productdetail.presentation.ui.productdetail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,11 +32,10 @@ import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
 import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
-import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
-import dev.exequiel.catalog.feature.catalog.presentation.productdetail.ProductDetailIntent
-import dev.exequiel.catalog.feature.catalog.presentation.productdetail.ProductDetailState
-import dev.exequiel.catalog.feature.catalog.presentation.ui.CatalogPreviewData
-import dev.exequiel.catalog.feature.catalog.presentation.ui.component.displayName
+import dev.exequiel.catalog.feature.productdetail.domain.model.ProductDetailModel
+import dev.exequiel.catalog.feature.productdetail.presentation.productdetail.ProductDetailIntent
+import dev.exequiel.catalog.feature.productdetail.presentation.productdetail.ProductDetailState
+import dev.exequiel.catalog.feature.productdetail.presentation.ui.ProductDetailPreviewData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +71,7 @@ fun ProductDetailScreen(
 }
 
 @Composable
-private fun ProductDetailContent(product: ProductModel, modifier: Modifier = Modifier) {
+private fun ProductDetailContent(product: ProductDetailModel, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -111,7 +110,7 @@ private fun ProductDetailContent(product: ProductModel, modifier: Modifier = Mod
 private fun ProductDetailScreenPreview() {
     CatalogTheme {
         ProductDetailScreen(
-            state = ProductDetailState(product = ContentState.Content(CatalogPreviewData.products.first())),
+            state = ProductDetailState(product = ContentState.Content(ProductDetailPreviewData.product)),
             onIntent = {},
         )
     }

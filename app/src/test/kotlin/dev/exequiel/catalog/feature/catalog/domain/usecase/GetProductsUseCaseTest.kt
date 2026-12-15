@@ -6,7 +6,6 @@ import dev.exequiel.catalog.core.domain.invoke
 import dev.exequiel.catalog.core.domain.model.CurrencyModel
 import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
-import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -45,14 +44,5 @@ class GetProductsUseCaseTest {
         productRepository.error = AppError.Server(500)
 
         assertEquals(DataResult.Failure(AppError.Server(500)), getProducts())
-    }
-
-    @Test
-    fun `the detail also comes in pesos`() = runTest {
-        val getProduct = GetProductUseCase(productRepository, exchangeRateRepository)
-
-        val product = (getProduct(ProductSamples.ring.id) as DataResult.Success).data
-
-        assertEquals(MoneyModel(1_099_000, CurrencyModel.ARS), product.price)
     }
 }
