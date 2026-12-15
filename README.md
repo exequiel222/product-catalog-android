@@ -24,6 +24,44 @@ App Android de catálogo de productos con carrito de compras, sobre la
 - **Español e inglés**, y un **menú lateral** para elegir a mano el idioma y el
   modo claro u oscuro (o seguir al teléfono). La elección se recuerda.
 
+## Alcance
+
+**Obligatorio en la consigna**, todo hecho:
+
+- Listado con foto, título, precio en pesos (hasta 2 decimales) y controles
+  del carrito.
+- Filtro por categoría y búsqueda.
+- Carrito: sumar, restar y eliminar, con total de unidades e importe total.
+- Persistencia local del carrito.
+- Estados de carga, error con reintento y vacío.
+- Kotlin, Compose, capas separadas, Coroutines + Flow, Retrofit + OkHttp,
+  Navigation Compose e inyección de dependencias.
+- Repositorio público, README y AI-LOG.
+
+**Deseable en la consigna:** tests, y un APK de release o un CI que compile.
+Están los dos: el CI de Codemagic arma el APK firmado.
+
+**Plus que lista la consigna:**
+
+| Plus | Estado |
+|---|---|
+| Ordenamiento | Hecho: por precio y por nombre |
+| Botón para vaciar el carrito | Hecho, con confirmación |
+| Caché offline del catálogo | No: se decidió pedir siempre a la API (decisión 8) |
+| Tests de ViewModels y repositorios | Hecho |
+| Modo oscuro | Hecho |
+| Accesibilidad | Hecho: descripciones y roles para TalkBack |
+| Multi-idioma | Hecho: español e inglés |
+| CI | Hecho: Codemagic |
+
+**Fuera de la consigna:**
+
+- El menú lateral, que es dónde se eligen el idioma y el modo claro u oscuro.
+- La cotización real del dólar oficial para convertir a pesos: FakeStore da
+  los precios en dólares.
+- La paleta propia y la presentación inicial con la marca de Conexa.
+- La cobertura con Jacoco y el test de arquitectura.
+
 ## Cómo levantar el proyecto
 
 ### Requisitos
@@ -76,9 +114,10 @@ Cobertura con Jacoco; el reporte HTML queda en `app/build/reports/coverage/`:
 ./gradlew createDebugAndroidTestCoverageReport
 ```
 
-Son 117 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
+Son 122 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
 lógica (dominio, datos, ViewModels y reducers). La UI de Compose y la
-navegación no tienen tests.
+navegación no tienen tests. `ArchitectureTest` hace cumplir las reglas de
+dependencia entre capas y features.
 
 ### Release y CI
 

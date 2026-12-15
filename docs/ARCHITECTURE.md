@@ -91,6 +91,10 @@ presentation ──▶ domain ◀── data
   importar la UI de otra.
 - Un caso de uso puede usar otro: adentro de `execute` lo desenvuelve con
   `getOrThrow()`, y si falla el error sigue viaje como `AppException`.
+- `core` no conoce las features.
+
+`ArchitectureTest` lee los imports del código y falla si se rompe alguna de
+estas reglas.
 
 ## Qué va dónde
 
@@ -206,6 +210,12 @@ splash del sistema y el fondo de la ventana los usan directo.
   en `theme/` (`productImageBackground`).
 
 ## Política de nombres
+
+Todo nombre lleva un **sufijo según su rol** (`XModel`, `XRepository`,
+`XUseCase`, `XViewModel`, `XScreen`…): con el buscador del IDE se encuentra
+cualquier archivo escribiendo su rol. El **prefijo `Base`** marca las piezas de
+impacto global, las que otros componentes extienden o usan, para reconocerlas
+a simple vista.
 
 **Generales**
 

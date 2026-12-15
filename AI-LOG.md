@@ -5,6 +5,47 @@ qué se corrigió a mano y por qué.
 
 Herramienta: Claude Code (Claude Opus 5.5).
 
+## Cómo se trabajó
+
+- El autor decide qué se hace y revisa cada cambio archivo por archivo antes
+  de commitearlo, contra su criterio y la idea inicial. La IA no commitea ni
+  pushea sin que el autor lo indique.
+- Las etiquetas de cada entrada:
+  - **Decisión humana:** lo que eligió el autor, con su porqué.
+  - **Corrección humana:** lo que el autor cambió al revisar.
+  - **Propuesta de la IA, aceptada:** lo que propuso la IA y el autor aceptó
+    al revisarlo.
+  - **Pedido:** una tarea que el autor le encargó a la IA.
+  - **Commits:** dónde quedó cada entrada en el historial, para poder
+    contrastarla.
+- Al historial llega sólo lo que el autor aprobó. Lo que descartó al revisar
+  no tiene commit: la primera arquitectura (multi-módulo), el listado de
+  ejemplo y el caché con vencimiento. Un commit local que la IA hizo sin su
+  indicación se deshizo.
+- Los commits se hicieron por tandas, después de cada revisión: por eso varios
+  tienen la misma hora. El código lo escribió la IA y lo revisó el autor.
+
+## Decisiones principales del autor
+
+- **Un solo módulo, separado por paquetes.** El multi-módulo con convention
+  plugins que armó la IA era sobreingeniería para una app de este tamaño.
+- **Empezar de cero y avanzar por etapas.** Después de la primera versión, el
+  autor borró el código para rehacerlo por partes y revisar cada una antes de
+  seguir.
+- **El modelo de dominio es el que usa la UI**, con su lógica (invariantes,
+  derivados, transiciones). No hay un modelo de UI aparte.
+- **Un arquetipo agnóstico al problema, escalable y autodocumentado**, sin
+  sobreingeniería.
+- **Sufijo por rol en todos los nombres** (`XModel`, `XRepository`,
+  `XUseCase`, `XViewModel`…): con el buscador del IDE se encuentra cualquier
+  archivo escribiendo su rol.
+- **Prefijo `Base`** para las piezas de impacto global, las que otros
+  componentes extienden o usan: se reconocen a simple vista.
+- **Cada feature completa e independiente**, también el detalle de producto,
+  con todo lo de Compose en su paquete `ui`.
+- **Nada hardcodeado en la app:** colores y textos salen de recursos.
+- **Sin caché del listado:** los productos se piden siempre a la API.
+
 ## 2026-12-14 · Repositorio y proyecto base
 
 - **Pedido:** crear el repositorio público con `gh` y un proyecto Android vacío
@@ -13,7 +54,9 @@ Herramienta: Claude Code (Claude Opus 5.5).
   Google Maven, Maven Central y Gradle, y escribió el esqueleto (version catalog,
   AGP 9 con Kotlin integrado, Compose + Material 3, tema claro/oscuro, ícono
   adaptativo, `.gitignore`).
-- **Revisión humana:** pendiente.
+- **Revisión humana:** el autor lo revisó. En «Vuelta al proyecto base» quedó
+  reducido a una pantalla de prueba y a las dependencias de Compose.
+- **Commits:** `5c402b2`.
 
 ## 2026-12-14 · Arquitectura
 
@@ -21,7 +64,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   propio (Intent → ViewModel → Presenter → State, use cases, router por
   feature, un módulo de DI por feature), analizarla y corregir sus debilidades
   antes de escribir funcionalidad.
-- **Análisis de la IA, aceptado:**
+- **Propuesta de la IA, aceptada:**
   - Los use cases y los modelos vivían en la capa de datos, y el repositorio
     devolvía DTOs. Ahora hay un paquete `core/domain` sin dependencias de Android.
   - El estado era un `MutableState` de Compose expuesto en público. Ahora es un
@@ -41,8 +84,11 @@ Herramienta: Claude Code (Claude Opus 5.5).
   (`:core:*`, `:feature:*`) con convention plugins en `build-logic/`. Lo
   descarté por sobreingeniería para una app de dos pantallas, y quedó un solo
   módulo separado por paquetes. Las fronteras entre capas se mantienen por
-  convención (ver `docs/ARCHITECTURE.md`).
-- **Revisión humana:** pendiente.
+  convención (ver `docs/ARCHITECTURE.md`). Más adelante las hace cumplir un
+  test (ver «Revisión del registro y test de arquitectura»).
+- **Revisión humana:** además de la corrección anterior, el autor descartó este
+  código para rehacerlo por etapas (ver «Vuelta al proyecto base»).
+- **Commits:** ninguno: el autor lo descartó al revisarlo, antes de commitear.
 
 ## 2026-12-14 · Feature de ejemplo: listado del catálogo
 
@@ -59,7 +105,10 @@ Herramienta: Claude Code (Claude Opus 5.5).
     dos (`$ 22,30`).
   - El repositorio falso de los tests simula latencia: sin ella, el
     `StateFlow` puede fusionar `Loading` con el resultado.
-- **Revisión humana:** pendiente.
+- **Revisión humana:** el autor lo revisó y lo descartó junto con la
+  arquitectura (ver «Vuelta al proyecto base»). El listado se rehízo en
+  «Arquitectura (segunda vuelta) y feature de catálogo».
+- **Commits:** ninguno: el autor lo descartó al revisarlo, antes de commitear.
 
 ## 2026-12-14 · Vuelta al proyecto base
 
@@ -70,6 +119,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   tema, redujo las dependencias a las de Compose, y pasó `compileSdk` a 37.2
   porque Compose 1.13 (BOM 2026.12) pide la API 37.1 o posterior. Compiló
   `assembleDebug`.
+- **Commits:** `fda53c7`, `dfda292`.
 
 ## 2026-12-14 · Dependencias
 
@@ -84,6 +134,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   - Room con su plugin de Gradle, para exportar el esquema en `app/schemas`.
 - **Verificación:** `assembleDebug` compila sin warnings, y KSP funciona con el
   Kotlin integrado de AGP 9.
+- **Commits:** `3db6ec2`, `8b6dea7`.
 
 ## 2026-12-14 · Arquitectura (segunda vuelta) y feature de catálogo
 
@@ -112,7 +163,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     para crear features.
   - Tests de las bases, del dominio, del reducer, de los dos ViewModels (con un
     repositorio falso, sin librerías de mocks) y del repositorio con MockWebServer.
-- **Decisiones de la IA, a revisar:**
+- **Propuestas de la IA, aceptadas por el autor al revisarlas:**
   - El `Presenter` del arquetipo pasa a ser un archivo `XReducer.kt` con
     funciones puras, y las intenciones se nombran en pasado (`RetryClicked`).
   - El ViewModel del detalle recibe el id ya resuelto, no el `SavedStateHandle`:
@@ -129,6 +180,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   «sin resultados» y su botón (se sumó `imePadding`), y la tecla «Buscar» no
   hacía nada (ahora cierra el teclado: el filtro ya se aplica mientras se
   escribe).
+- **Commits:** `318e8f4`, `1afdc51`, `1ace5cf`, `b672e9f`.
 
 ## 2026-12-15 · Precios en pesos con la cotización del dólar
 
@@ -156,11 +208,14 @@ Herramienta: Claude Code (Claude Opus 5.5).
   la conversión, la caché de la cotización y los casos de uso).
   En el teléfono: precios en pesos que coinciden con la venta del día, y un solo
   pedido a DolarApi aunque se abra el detalle.
+- **Commits:** `6fc4988`, `eb1af4b`.
 
 ## 2026-12-15 · Prefijo `Base` para las piezas de la arquitectura
 
-- **Pedido:** identificar a simple vista las clases y componentes que son base de
-  la arquitectura, con el prefijo `Base`.
+- **Decisión humana:** identificar a simple vista las clases y componentes que
+  son base de la arquitectura, con el prefijo `Base`. **Por qué:** son las
+  piezas de impacto global, las que otros componentes extienden o usan, y el
+  prefijo las distingue del resto.
 - **Qué hizo la IA:**
   - Propuso una regla para que el prefijo no se extienda a todo `core`: lo llevan
     las clases abstractas que una feature extiende y los composables con los que
@@ -176,6 +231,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Corrección en el camino:** al revisar `BaseFlowUseCase` apareció que, si
   `execute` lanzaba al armar el flujo, la excepción escapaba del `catch`. Ahora
   `execute` corre adentro del flujo, con un test para ese caso.
+- **Commits:** `a1a1ea6` (la corrección), `5ddb256`.
 
 ## 2026-12-15 · Carrito con persistencia
 
@@ -209,6 +265,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   desde el listado, dos toques seguidos al + suman dos, totales correctos, restar
   la última unidad saca el producto, el carrito sobrevive a cerrar la app, vaciar
   pide confirmación, y abrir el carrito no vuelve a pedir el catálogo.
+- **Commits:** `de97264`.
 
 ## 2026-12-15 · Presentación con la marca de Conexa
 
@@ -233,20 +290,26 @@ Herramienta: Claude Code (Claude Opus 5.5).
   claro y en oscuro: el splash del sistema con el isotipo, la presentación con
   los mismos colores y el catálogo después; «Volver» desde el catálogo cierra la
   app.
+- **Commits:** `243ab88`.
 
 ## 2026-12-15 · Sufijo `Model` para los modelos de dominio
 
-- **Pedido:** que los modelos (como `Category`) lleven el sufijo `Model`.
+- **Decisión humana:** que los modelos (como `Category`) lleven el sufijo
+  `Model`, como todo lo demás: la política es siempre con sufijo por rol.
+  **Por qué:** con el buscador del IDE se encuentra cualquier archivo
+  escribiendo su rol. La política anterior, sustantivos sin sufijo, la había
+  escrito la IA en «Arquitectura (segunda vuelta)».
 - **Qué hizo la IA:** lo aplicó a todo lo que está en un paquete `model`, también
   en `core` para que la regla sea pareja: `CategoryModel`, `ProductModel`,
   `ProductFilterModel`, `CartModel`, `CartItemModel`, `ExchangeRateModel`,
   `MoneyModel` y `CurrencyModel`, con sus archivos y sus tests. Actualizó la
   política de nombres, que pedía sustantivos sin sufijo.
+- **Commits:** `66243a6`.
 
 ## 2026-12-15 · Paquete `ui` para Compose
 
-- **Pedido:** que cada feature tenga un paquete `ui` con todos los archivos de
-  Compose y los componentes.
+- **Decisión humana:** que cada feature tenga un paquete `ui` con todos los
+  archivos de Compose y los componentes.
 - **Qué hizo la IA:** en `catalog`, `cart` y `splash`, movió las `XRoute`, las
   `XScreen`, sus `component/`, los componentes compartidos y los datos de preview
   a `presentation/ui/`. En `presentation/<pantalla>` quedan el contrato, el
@@ -255,11 +318,12 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Decisión:** un solo `ui` por feature, con una carpeta por pantalla adentro, en
   lugar de un `ui` dentro de cada pantalla: así todo lo visual de la feature está
   en un lugar y los componentes compartidos tienen dónde ir.
+- **Commits:** `89a2bc6`.
 
 ## 2026-12-15 · El detalle de producto como feature propia
 
-- **Pedido:** que el detalle no esté adentro del catálogo sino que sea una feature
-  independiente y completa, como las demás.
+- **Decisión humana:** que el detalle no esté adentro del catálogo sino que sea
+  una feature independiente y completa, como las demás.
 - **Qué hizo la IA:**
   - Creó `feature/productdetail` con todas las capas: `ProductDetailModel`,
     `ProductDetailRepository` y `GetProductDetailUseCase` (precio en pesos);
@@ -280,6 +344,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   mismos campos que los del listado. Compartirlos obligaría al detalle a usar el
   `data` del catálogo, que las reglas no permiten, y ata los dos contratos: si el
   detalle suma el rating, el listado no se entera.
+- **Commits:** `fc4942a`.
 
 ## 2026-12-15 · Carrito desde el detalle
 
@@ -299,6 +364,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Decisión:** en el detalle el control va en una barra fija abajo y no al lado
   del precio: es la acción principal de la pantalla y tiene que estar a mano aunque
   la descripción sea larga.
+- **Commits:** `a47a85d`.
 
 ## 2026-12-15 · Transición al volver
 
@@ -315,6 +381,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     la nueva aparece en 400 ms. Dura lo mismo que antes, 700 ms.
 - **Decisión:** se aplica a toda la app y no sólo al detalle, para que todas las
   pantallas entren y salgan igual.
+- **Commits:** `a6d3556`.
 
 ## 2026-12-15 · Cotización con último valor conocido
 
@@ -350,6 +417,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   con la cotización guardada; sin red, la app abre sin caerse y el refresco de la
   cotización falla en silencio, y al volver la red «Reintentar» carga el listado
   con la cotización guardada mientras pide la nueva en segundo plano.
+- **Commits:** `b4801b3`.
 
 ## 2026-12-15 · Cancelación en los casos de uso con cotización
 
@@ -362,6 +430,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   si la cotización falla mientras el producto se está pidiendo, ese pedido se
   cancela y llega el error de la cotización (`PendingRequest`, un pedido que
   nunca termina y registra si lo cancelaron).
+- **Commits:** `bd43770`.
 
 ## 2026-12-15 · Tests que cuidan regresiones
 
@@ -393,6 +462,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   y DTOs, entidades, interfaces y modelos sin lógica. `AppModulesTest` no detecta
   que falte `RefreshExchangeRateUseCase`, porque sólo lo pide la Application y
   no otra definición.
+- **Commits:** `a3753d0`.
 
 ## 2026-12-15 · Cobertura y lectura del carrito que falla
 
@@ -403,6 +473,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   era la lectura del carrito que falla en el catálogo y en el detalle: sumó un
   test en cada uno (se muestra el error y la pantalla sigue con su contenido) y
   comprobó que fallan si el error se ignora o si tumba la pantalla. 107 tests.
+- **Commits:** `dee217f`, `47f46e8`; el README de ese momento, `f4a6531`.
 
 ## 2026-12-15 · UI con las pautas de Material 3
 
@@ -442,6 +513,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
   check, detalle con «Descripción» y barra tintada al scrollear, carrito, vaciar
   con confirmación, carrito vacío con «Ver productos» y sin conexión con su ícono
   y «Reintentar».
+- **Commits:** `65ff38d`, junto con las dos entradas que siguen.
 
 ## 2026-12-15 · Paleta de marca para claro y oscuro
 
@@ -460,6 +532,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     una extensión `ColorScheme.productImageBackground`, y la línea inferior
     de la búsqueda toma el color del contenedor en lugar de `Color.Transparent`. También los textos fijos de dos previews.
   - Documentó la regla en ARCHITECTURE («Colores») y la decisión en el README.
+- **Commits:** `65ff38d`.
 
 ## 2026-12-15 · UI más prolija y dependencias justas
 
@@ -477,6 +550,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     `koin-compose-viewmodel`, que es donde está `koinViewModel`. Declaró el
     runner de los tests instrumentados, que antes llegaba por Espresso. El APK
     de debug bajó de 25,0 a 21,4 MB.
+- **Commits:** `65ff38d` (UI), `6ea52ed` (dependencias).
 
 ## 2026-12-15 · Inglés y menú de ajustes
 
@@ -496,6 +570,7 @@ Herramienta: Claude Code (Claude Opus 5.5).
     anterior y muestra el error.
   - Verificó en el teléfono el cambio en vivo, que se recuerda al reabrir la
     app (el splash ya sale en inglés y oscuro), y dejó el teléfono como estaba.
+- **Commits:** `236cf58`.
 
 ## 2026-12-15 · Release en Codemagic
 
@@ -508,37 +583,28 @@ Herramienta: Claude Code (Claude Opus 5.5).
     local firma con la clave de debug) y la versión desde el tag y el número de
     build.
   - Escribió `codemagic.yaml`: un tag `v*` corre los tests y arma el APK.
+  - Por la cola de la Mac, probó una máquina Linux, que alcanza para Android.
+    El plan gratuito no la incluye, así que volvió a la Mac M2.
   - El keystore lo creó y lo subió a Codemagic el autor: las contraseñas no
     pasan por la IA.
+- **Commits:** `bd18539`, `e8c4ee1` y `77973d6` (la prueba en Linux y la vuelta a la Mac).
 
-## 2026-12-15 · Vencimiento del listado y deslizar para actualizar
+## 2026-12-15 · Caché del listado: del vencimiento a ninguno
 
-- **Pedido:** el autor notó que el caché del listado, una vez lleno, no volvía a
-  la red hasta cerrar la app. Se eligió sumar un vencimiento y «deslizar para
-  actualizar», y explicarlo en el código o en el README.
-- **Qué hizo la IA:**
-  - El repositorio guarda cuándo bajó el listado (`TimeSource`, como la
-    cotización): menos de 10 minutos sale de memoria, vencido se vuelve a bajar
-    y, si eso falla, usa el guardado. `getProducts(forceRefresh = true)` lo baja
-    siempre, y si falla el error llega a la pantalla.
-  - `GetProductsUseCase` recibe `Params(forceRefresh)`; el catálogo suma
-    `PullToRefreshBox` con `isRefreshing` en el estado: durante el refresco el
-    listado sigue a la vista, y si falla se queda y aparece un mensaje.
-  - Tests del repositorio con `TestTimeSource` (al día, vencido, forzado, y
-    los dos fallos) y del ViewModel (refresco con el listado a la vista y
-    refresco que falla).
-  - La explicación de cada caso quedó en el KDoc del repositorio, y la decisión
-    en el README.
-
-## 2026-12-15 · Sin caché del listado
-
-- **Pedido:** sacar el caché y traer siempre los productos de la API, para no
-  sobrediseñar.
-- **Qué hizo la IA:** el repositorio de productos quedó en una llamada a la API
-  (sin `Mutex`, sin vencimiento ni refresco forzado) y `GetProductsUseCase`
-  volvió a no recibir parámetros. «Deslizar para actualizar» se mantiene y sólo
-  vuelve a pedir el listado. Se sacaron los tests del caché y se sumó uno que
-  comprueba que cada pedido va a la API. La decisión quedó en el README.
+- **Problema que detectó el autor:** el repositorio guardaba el listado en
+  memoria y, una vez lleno, no volvía a la red hasta cerrar la app: un producto
+  o un precio nuevo no aparecía.
+- **Primer intento:** un vencimiento de 10 minutos, como el de la cotización,
+  con el listado guardado como respaldo si la red fallaba, y «deslizar para
+  actualizar» para forzar la bajada. La IA lo implementó y lo probó en el
+  teléfono.
+- **Decisión humana:** sacar el caché y pedir siempre los productos a la API.
+  Un caché que hay que vencer, respaldar y forzar es sobreingeniería para una
+  app de este tamaño.
+- **Qué quedó:** el repositorio es una llamada a la API, y «deslizar para
+  actualizar» sólo vuelve a pedir el listado. Un test comprueba que cada pedido
+  va a la API. La decisión está en el README (decisión 8).
+- **Commits:** `80f34d3`. El vencimiento nunca llegó a commitearse.
 
 ## 2026-12-15 · Orden del catálogo
 
@@ -553,3 +619,29 @@ Herramienta: Claude Code (Claude Opus 5.5).
   - Tests del orden (precio, nombre sin distinguir mayúsculas, empates
     estables) y del ViewModel (el orden se aplica sobre lo filtrado y
     sobrevive a limpiar los filtros). Textos en español e inglés.
+- **Commits:** `6b092a4`.
+
+## 2026-12-15 · Revisión del registro y test de arquitectura
+
+- **Problema que detectó el autor:** al leer este registro, parte de su trabajo
+  no se veía. Quedaban campos «Revisión humana: pendiente» que nadie cerró, una
+  lista de decisiones «a revisar» que ya estaban aceptadas, y decisiones suyas
+  anotadas como pedidos.
+- **Qué hizo la IA:**
+  - Cerró cada revisión con su resultado real y sumó «Cómo se trabajó» y las
+    decisiones principales del autor al principio.
+  - Unió las dos entradas del caché en una, con el problema y la decisión del
+    autor.
+  - Sumó a cada entrada sus commits, para que el registro se pueda contrastar
+    con el historial.
+  - Sumó al README una sección de alcance con la consigna real: lo
+    obligatorio, lo deseable, los plus que ella misma lista (ordenamiento,
+    vaciar el carrito, modo oscuro, accesibilidad, multi-idioma, CI…) y lo
+    poco que queda fuera de ella.
+  - Escribió `ArchitectureTest`: lee los imports del código y falla si `domain`
+    usa un framework u otra capa, si `presentation` usa `data`, si una feature
+    usa algo de otra que no sea su `domain`, o si `core` conoce una feature.
+    Antes eso se cumplía sólo por convención. Se comprobó que falla con un
+    import prohibido.
+- **Decisión humana:** las razones de la política de nombres (sufijo por rol y
+  prefijo `Base`) son las del autor, en sus palabras.
