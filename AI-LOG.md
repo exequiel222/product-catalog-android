@@ -350,3 +350,15 @@ Herramienta: Claude Code (Claude Opus 5.5).
   con la cotización guardada; sin red, la app abre sin caerse y el refresco de la
   cotización falla en silencio, y al volver la red «Reintentar» carga el listado
   con la cotización guardada mientras pide la nueva en segundo plano.
+
+## 2026-12-15 · Cancelación en los casos de uso con cotización
+
+- **Pedido:** revisar el comentario «si uno falla, se cancela el otro» de
+  `GetProductsUseCase`.
+- **Qué hizo la IA:** explicó que es correcto (`coroutineScope` cancela al hermano
+  y relanza el error original), pero que con la cotización guardada el
+  paralelismo importa sobre todo la primera vez. Reescribió el comentario en
+  `GetProductsUseCase` y `GetProductDetailUseCase`, y sumó un test en cada uno:
+  si la cotización falla mientras el producto se está pidiendo, ese pedido se
+  cancela y llega el error de la cotización (`PendingRequest`, un pedido que
+  nunca termina y registra si lo cancelaron).

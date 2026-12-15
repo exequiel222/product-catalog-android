@@ -14,7 +14,12 @@ class GetProductsUseCase(
 ) : BaseUseCase<Unit, List<ProductModel>>() {
 
     override suspend fun execute(params: Unit): List<ProductModel> = coroutineScope {
-        // Se piden en paralelo; si uno falla, se cancela el otro.
+        // Se piden en paralelo. Importa la primera vez, cuando todavía no hay
+        // cotización guardada y hay que bajar las dos cosas; después la cotización
+        // sale de Room al instante. coroutineScope ata los dos pedidos: si uno
+        // falla, cancela al otro y relanza el error original, que BaseUseCase
+        // convierte en Failure. El refresco de la cotización en segundo plano corre
+        // en el scope de la app y no se cancela con el listado.
         val products = async { productRepository.getProducts() }
         val usdToArs = async { exchangeRateRepository.getUsdToArsRate() }
         val rate = usdToArs.await()

@@ -5,10 +5,14 @@ import dev.exequiel.catalog.core.domain.DataResult
 import dev.exequiel.catalog.core.domain.invoke
 import dev.exequiel.catalog.core.domain.model.CurrencyModel
 import dev.exequiel.catalog.core.domain.model.MoneyModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
+import dev.exequiel.catalog.feature.catalog.domain.repository.ProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
+import dev.exequiel.catalog.testing.PendingRequest
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GetProductsUseCaseTest {
@@ -44,5 +48,21 @@ class GetProductsUseCaseTest {
         productRepository.error = AppError.Server(500)
 
         assertEquals(DataResult.Failure(AppError.Server(500)), getProducts())
+    }
+
+    @Test
+    fun `if the rate fails while the products are on their way, that request is cancelled`() = runTest {
+        // La primera vez, sin conexión y sin cotización guardada.
+        val productsRequest = PendingRequest()
+        val pendingProducts = object : ProductRepository {
+            override suspend fun getProducts(): List<ProductModel> = productsRequest.await()
+        }
+        exchangeRateRepository.error = AppError.Network
+
+        val result = GetProductsUseCase(pendingProducts, exchangeRateRepository)()
+
+        assertEquals(DataResult.Failure(AppError.Network), result)
+        assertTrue(productsRequest.started)
+        assertTrue(productsRequest.cancelled)
     }
 }
