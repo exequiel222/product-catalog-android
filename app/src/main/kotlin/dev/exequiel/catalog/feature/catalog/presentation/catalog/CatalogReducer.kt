@@ -20,3 +20,5 @@ internal fun CatalogState.queryChanged(query: String) = copy(filter = filter.cop
 internal fun CatalogState.categorySelected(category: Category?) = copy(filter = filter.copy(category = category))
 
 internal fun CatalogState.filtersCleared() = copy(filter = ProductFilter())
+
+internal fun CatalogState.cartQuantitiesChanged(quantities: Map<Int, Int>) = copy(cartQuantities = quantities)

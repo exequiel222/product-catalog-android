@@ -3,6 +3,10 @@ package dev.exequiel.catalog.feature.catalog.presentation.catalog
 import app.cash.turbine.test
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
+import dev.exequiel.catalog.feature.cart.domain.usecase.AddToCartUseCase
+import dev.exequiel.catalog.feature.cart.domain.usecase.ObserveCartQuantitiesUseCase
+import dev.exequiel.catalog.feature.cart.domain.usecase.RemoveFromCartUseCase
+import dev.exequiel.catalog.feature.cart.testing.FakeCartRepository
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
@@ -23,9 +27,14 @@ class CatalogViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeProductRepository()
+    private val cartRepository = FakeCartRepository()
 
-    private fun createViewModel() =
-        CatalogViewModel(GetProductsUseCase(repository, FakeExchangeRateRepository()))
+    private fun createViewModel() = CatalogViewModel(
+        getProducts = GetProductsUseCase(repository, FakeExchangeRateRepository()),
+        observeCartQuantities = ObserveCartQuantitiesUseCase(cartRepository),
+        addToCart = AddToCartUseCase(cartRepository),
+        removeFromCart = RemoveFromCartUseCase(cartRepository),
+    )
 
     private val productsInArs = ProductSamples.all.map { it.inArs() }
 
@@ -87,6 +96,60 @@ class CatalogViewModelTest {
             viewModel.onIntent(CatalogIntent.ProductClicked(ProductSamples.ring.id))
 
             assertEquals(CatalogEffect.OpenProductDetail(ProductSamples.ring.id), awaitItem())
+        }
+    }
+
+    @Test
+    fun `adding and removing update the quantities and the cart counter`() = runTest {
+        val ring = ProductSamples.ring
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertEquals(0, viewModel.state.value.quantityInCart(ring.id))
+
+        viewModel.onIntent(CatalogIntent.AddToCartClicked(ring.id))
+        viewModel.onIntent(CatalogIntent.AddToCartClicked(ring.id))
+        viewModel.onIntent(CatalogIntent.AddToCartClicked(ProductSamples.monitor.id))
+        advanceUntilIdle()
+        assertEquals(2, viewModel.state.value.quantityInCart(ring.id))
+        assertEquals(3, viewModel.state.value.cartItemCount)
+
+        viewModel.onIntent(CatalogIntent.RemoveFromCartClicked(ring.id))
+        advanceUntilIdle()
+        assertEquals(1, viewModel.state.value.quantityInCart(ring.id))
+    }
+
+    @Test
+    fun `changes made elsewhere reach the list`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        cartRepository.quantities.value = mapOf(ProductSamples.hardDrive.id to 4)
+        advanceUntilIdle()
+
+        assertEquals(4, viewModel.state.value.quantityInCart(ProductSamples.hardDrive.id))
+    }
+
+    @Test
+    fun `a cart change that cannot be saved shows an error`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        cartRepository.error = AppError.Unknown(IllegalStateException("disk full"))
+
+        viewModel.effects.test {
+            viewModel.onIntent(CatalogIntent.AddToCartClicked(ProductSamples.ring.id))
+
+            assertEquals(CatalogEffect.ShowError(cartRepository.error!!), awaitItem())
+        }
+    }
+
+    @Test
+    fun `clicking the cart opens it`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.effects.test {
+            viewModel.onIntent(CatalogIntent.CartClicked)
+
+            assertEquals(CatalogEffect.OpenCart, awaitItem())
         }
     }
 }

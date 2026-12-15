@@ -4,6 +4,9 @@
     <!-- Acciones comunes -->
     <string name="action_back">Volver</string>
     <string name="action_retry">Reintentar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_increase_quantity">Agregar una unidad de %1$s</string>
+    <string name="action_decrease_quantity">Quitar una unidad de %1$s</string>
 
     <!-- Estados de contenido -->
     <string name="content_loading">Cargando</string>
@@ -23,7 +26,27 @@
     <string name="catalog_empty_message">Todavía no hay productos.</string>
     <string name="catalog_no_results_message">Ningún producto coincide con tu búsqueda.</string>
     <string name="catalog_clear_filters">Limpiar filtros</string>
+    <string name="catalog_add_to_cart">Agregar</string>
+    <string name="catalog_add_to_cart_description">Agregar %1$s al carrito</string>
+    <plurals name="catalog_cart_description">
+        <item quantity="one">Carrito, %d producto</item>
+        <item quantity="other">Carrito, %d productos</item>
+    </plurals>
 
     <!-- Detalle de producto -->
     <string name="product_detail_title">Detalle</string>
+
+    <!-- Carrito -->
+    <string name="cart_title">Carrito</string>
+    <string name="cart_empty_message">Tu carrito está vacío.</string>
+    <string name="cart_clear">Vaciar</string>
+    <string name="cart_clear_dialog_title">¿Vaciar el carrito?</string>
+    <string name="cart_clear_dialog_message">Se van a quitar todos los productos.</string>
+    <string name="cart_delete_item_description">Quitar %1$s del carrito</string>
+    <string name="cart_unit_price">%1$s c/u</string>
+    <string name="cart_total">Total</string>
+    <plurals name="cart_item_count">
+        <item quantity="one">%d producto</item>
+        <item quantity="other">%d productos</item>
+    </plurals>
 </resources>

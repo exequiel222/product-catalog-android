@@ -3,19 +3,22 @@
 App Android de catálogo de productos con carrito de compras, sobre la
 [FakeStore API](https://fakestoreapi.com/).
 
-> 🚧 **En construcción.** Ya están la arquitectura y el catálogo (listado,
-> búsqueda, filtro por categoría y detalle); el carrito se suma en la próxima
-> etapa (ver [Estado](#estado)).
+> 🚧 **En construcción.** Ya están el catálogo y el carrito; faltan la CI y
+> algunos extras (ver [Estado](#estado)).
 
-## Funcionalidades previstas
+## Funcionalidades
 
 - Listado de productos: foto, título, precio en pesos argentinos (máx. 2 decimales) y controles para sumar/quitar del carrito.
   FakeStore da los precios en dólares: se convierten a pesos con la cotización del
   dólar oficial (precio de venta) de [DolarApi](https://dolarapi.com), que se pide
   una vez por sesión.
 - Filtro por categoría y búsqueda dentro del listado.
-- Carrito: sumar, restar y eliminar; total de ítems e importe total.
-- Persistencia local del carrito.
+- Carrito: sumar, restar y eliminar desde el listado o desde su pantalla, que
+  muestra el total de unidades y el importe total. Se puede vaciar, con
+  confirmación.
+- Persistencia local del carrito con Room. Se guarda qué producto y cuántas
+  unidades; precio, título y foto salen del catálogo, así el carrito siempre
+  muestra los mismos precios que el listado.
 - Estados de pantalla: carga, error con reintento y lista vacía.
 
 ## Stack
@@ -41,7 +44,7 @@ con tres capas (`domain`, `data`, `presentation`). La presentación sigue un flu
 unidireccional:
 
 ```
-Screen ──Intent──▶ ViewModel ──▶ UseCase ──▶ Repository ──▶ API
+Screen ──Intent──▶ ViewModel ──▶ UseCase ──▶ Repository ──▶ API / Room
    ▲                  │
    └──── State ───────┤
                       └── Effect ──▶ Route ──▶ Router (navegación)
@@ -59,6 +62,12 @@ Requisitos: JDK 17 y Android SDK 37.
 ./gradlew testDebugUnitTest
 ```
 
+Los tests del DAO del carrito corren contra Room en un dispositivo o emulador:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
 ## Estado
 
 - [x] Proyecto base (Compose, tema claro/oscuro con color dinámico, pantalla de prueba)
@@ -66,8 +75,9 @@ Requisitos: JDK 17 y Android SDK 37.
 - [x] Arquitectura por features y capas (bases en `core/`)
 - [x] Listado + filtros + búsqueda, y detalle del producto
 - [x] Precios convertidos a pesos con la cotización del dólar oficial
-- [ ] Carrito + persistencia
-- [ ] Tests (bases, catálogo) y CI
+- [x] Carrito + persistencia
+- [x] Tests unitarios (bases, catálogo, cotización, carrito) e instrumentados (DAO)
+- [ ] CI
 
 ## Uso de IA
 

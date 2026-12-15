@@ -176,3 +176,36 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Corrección en el camino:** al revisar `BaseFlowUseCase` apareció que, si
   `execute` lanzaba al armar el flujo, la excepción escapaba del `catch`. Ahora
   `execute` corre adentro del flujo, con un test para ese caso.
+
+## 2026-12-15 · Carrito con persistencia
+
+- **Pedido:** implementar el carrito: controles en el listado, pantalla con
+  total de unidades e importe, y persistencia local.
+- **Qué hizo la IA:**
+  - Feature `cart` completa: modelos `Cart` y `CartItem` con sus totales, casos
+    de uso para observar, sumar, restar, borrar y vaciar, Room (`CartDao`,
+    `CartItemEntity`) y la pantalla con su resumen y el diálogo para vaciar.
+  - En el listado: «Agregar», que pasa a ser − cantidad + cuando el producto ya
+    está en el carrito, y el ícono del carrito con el contador.
+  - `BaseQuantityStepper` en `core`, porque lo usan las dos features.
+  - `DataResult.getOrThrow()`, para que un caso de uso use otro.
+  - `AppDatabase` a nivel app, como la navegación: es lo único que conoce las
+    tablas de todas las features.
+- **Decisiones:**
+  - Room guarda sólo id de producto y cantidad. Precio, título y foto salen del
+    catálogo con la cotización de la sesión: si se guardara el precio, un
+    producto agregado ayer mostraría en el carrito un precio distinto del listado.
+    El costo es que el carrito necesita el catálogo; para no bajarlo otra vez, el
+    repositorio de productos ahora lo guarda en memoria, como la cotización.
+  - La regla «si la cantidad llega a cero, el producto sale» vive en una
+    transacción del DAO: leer y escribir por separado perdía unidades con dos
+    toques rápidos.
+  - Vaciar pide confirmación. Restar la última unidad saca el producto sin
+    preguntar, porque se deshace con un toque en «Agregar».
+  - Un cambio que no se puede guardar muestra un snackbar; el snackbar corre en
+    su propia corrutina para no demorar la navegación.
+- **Verificación:** compila sin warnings, pasan los 80 tests unitarios y los 4
+  del DAO en el teléfono (20 sumas simultáneas dan 20). En el teléfono: agregar
+  desde el listado, dos toques seguidos al + suman dos, totales correctos, restar
+  la última unidad saca el producto, el carrito sobrevive a cerrar la app, vaciar
+  pide confirmación, y abrir el carrito no vuelve a pedir el catálogo.

@@ -19,6 +19,8 @@ data class ProductDetailDestination(val productId: Int)
 interface CatalogRouter {
     fun openProductDetail(productId: Int)
 
+    fun openCart()
+
     fun goBack()
 }
 

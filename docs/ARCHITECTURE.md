@@ -23,9 +23,10 @@ es la referencia: para crear una nueva, copiá su forma.
 
 ```
 core/
-├─ domain/        AppError, DataResult, BaseUseCase, BaseFlowUseCase, model/ (Money, Currency)
+├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (Money, Currency)
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
-├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects, formato de importes, theme/
+├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects,
+│                 BaseQuantityStepper, formato de importes, theme/
 └─ di/            coreModule (el OkHttpClient compartido)
 
 feature/<feature>/
@@ -45,6 +46,7 @@ feature/<feature>/
 └─ di/              xModule
 
 navigation/         AppRouter y AppNavHost: los únicos que conocen todas las features
+database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature
 ```
 
 Una feature puede no tener pantallas: `exchangerate` sólo tiene `domain`, `data`
@@ -61,8 +63,12 @@ presentation ──▶ domain ◀── data
   dónde vienen los datos.
 - `presentation` usa casos de uso y modelos de dominio; nunca repositorios ni DTOs.
 - Una feature puede usar el `domain` de otra, nunca su `presentation` ni su `data`.
-  Ejemplo: los casos de uso del catálogo usan `ExchangeRateRepository` para
-  convertir los precios.
+  Ejemplos: los casos de uso del catálogo usan `ExchangeRateRepository` para
+  convertir los precios; el carrito usa `GetProductsUseCase` para armar sus
+  ítems con los mismos precios del listado, y el listado usa los casos de uso
+  del carrito para sus controles.
+- Un caso de uso puede usar otro: adentro de `execute` lo desenvuelve con
+  `getOrThrow()`, y si falla el error sigue viaje como `AppException`.
 
 ## Qué va dónde
 
@@ -113,7 +119,8 @@ XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ XUseCase ──▶
    excepciones técnicas a un `AppError` (`Network`, `Unauthorized`, `NotFound`,
    `Server`, `Unknown`).
 2. `BaseUseCase` y `BaseFlowUseCase` devuelven `DataResult`: el ViewModel nunca recibe
-   una excepción.
+   una excepción. Un repositorio local (Room) no usa `safeCall`: si la base
+   falla, la base del caso de uso lo convierte en `AppError.Unknown`.
 3. La UI muestra `AppError.messageRes()`. El `when` es exhaustivo: sumar un error
    obliga a darle un mensaje.
 
@@ -167,7 +174,7 @@ Los módulos se registran en `ProductCatalogApplication`.
 | DTO / entidad / DAO / API | `XDto`, `XEntity`, `XDao`, `XApi` | `ProductDto`, `ProductApi` |
 | Mapper | `toDomain()`, `toEntity()`, `toDto()` en `XMappers.kt` | `ProductDto.toDomain()` |
 | Repositorio | `XRepository` / `XRepositoryImpl` | `ProductRepositoryImpl` |
-| Métodos del repositorio | `getX` (una vez), `observeX` (`Flow`), `saveX`, `deleteX`, `refreshX` | `getProducts()` |
+| Métodos del repositorio | `getX` (una vez), `observeX` (`Flow`), `saveX`, `updateX`, `deleteX`, `refreshX` | `getProducts()`, `updateQuantity()` |
 | Caso de uso | `VerboSustantivoUseCase`; verbos: Get, Observe, Add, Remove, Update, Delete, Save, Clear | `GetProductsUseCase` |
 | Contrato | `XState`, `XIntent`, `XEffect` | `CatalogState` |
 | Intent | lo que hizo el usuario, en pasado | `RetryClicked`, `QueryChanged` |

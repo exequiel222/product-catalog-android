@@ -4,12 +4,20 @@ import androidx.lifecycle.viewModelScope
 import dev.exequiel.catalog.core.domain.DataResult
 import dev.exequiel.catalog.core.domain.invoke
 import dev.exequiel.catalog.core.presentation.BaseMviViewModel
+import dev.exequiel.catalog.feature.cart.domain.usecase.AddToCartUseCase
+import dev.exequiel.catalog.feature.cart.domain.usecase.ObserveCartQuantitiesUseCase
+import dev.exequiel.catalog.feature.cart.domain.usecase.RemoveFromCartUseCase
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 class CatalogViewModel(
     private val getProducts: GetProductsUseCase,
+    private val observeCartQuantities: ObserveCartQuantitiesUseCase,
+    private val addToCart: AddToCartUseCase,
+    private val removeFromCart: RemoveFromCartUseCase,
 ) : BaseMviViewModel<CatalogState, CatalogIntent, CatalogEffect>(CatalogState()) {
 
     private var loadJob: Job? = null
@@ -17,6 +25,7 @@ class CatalogViewModel(
     init {
         // La carga inicial vive acá: corre una vez y sobrevive a la rotación.
         loadProducts()
+        loadCartQuantities()
     }
 
     override fun onIntent(intent: CatalogIntent) {
@@ -25,6 +34,9 @@ class CatalogViewModel(
             is CatalogIntent.CategorySelected -> setState { categorySelected(intent.category) }
             CatalogIntent.ClearFiltersClicked -> setState { filtersCleared() }
             is CatalogIntent.ProductClicked -> sendEffect(CatalogEffect.OpenProductDetail(intent.productId))
+            is CatalogIntent.AddToCartClicked -> updateCart { addToCart(intent.productId) }
+            is CatalogIntent.RemoveFromCartClicked -> updateCart { removeFromCart(intent.productId) }
+            CatalogIntent.CartClicked -> sendEffect(CatalogEffect.OpenCart)
             CatalogIntent.RetryClicked -> loadProducts()
         }
     }
@@ -38,6 +50,25 @@ class CatalogViewModel(
                 is DataResult.Success -> setState { productsLoaded(result.data) }
                 is DataResult.Failure -> setState { loadFailed(result.error) }
             }
+        }
+    }
+
+    /** Las cantidades llegan solas con cada cambio del carrito, también los hechos en la pantalla del carrito. */
+    private fun loadCartQuantities() {
+        observeCartQuantities()
+            .onEach { result ->
+                when (result) {
+                    is DataResult.Success -> setState { cartQuantitiesChanged(result.data) }
+                    is DataResult.Failure -> sendEffect(CatalogEffect.ShowError(result.error))
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun updateCart(update: suspend () -> DataResult<Unit>) {
+        viewModelScope.launch {
+            val result = update()
+            if (result is DataResult.Failure) sendEffect(CatalogEffect.ShowError(result.error))
         }
     }
 }

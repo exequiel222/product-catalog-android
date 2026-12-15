@@ -58,6 +58,19 @@ class ProductRepositoryImplTest {
     }
 
     @Test
+    fun `the list is requested once and a failure is not kept`() = runTest {
+        server.enqueue(MockResponse.Builder().code(503).build())
+        server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
+
+        assertEquals(AppError.Server(503), errorOf { repository.getProducts() })
+        val first = repository.getProducts()
+        val second = repository.getProducts()
+
+        assertEquals(first, second)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
     fun `a server error becomes AppError Server`() = runTest {
         server.enqueue(MockResponse.Builder().code(500).build())
 
