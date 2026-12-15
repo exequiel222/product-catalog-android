@@ -1,4 +1,4 @@
-package dev.exequiel.catalog.ui.theme
+package dev.exequiel.catalog.core.presentation.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
