@@ -299,3 +299,19 @@ Herramienta: Claude Code (Claude Opus 5.5).
 - **Decisión:** en el detalle el control va en una barra fija abajo y no al lado
   del precio: es la acción principal de la pantalla y tiene que estar a mano aunque
   la descripción sea larga.
+
+## 2026-12-15 · Transición al volver
+
+- **Pedido:** que el detalle, al cerrarse, haga el fade inverso al de entrada.
+- **Qué hizo la IA:**
+  - Leyó las transiciones por defecto de Navigation 2.10.2 en su código: un
+    fundido cruzado de 700 ms al avanzar y al volver, y un `scaleOut` al 70 %
+    con el gesto de volver predictivo.
+  - Grabó la pantalla del teléfono al entrar y al salir. Al entrar el fundido se
+    ve limpio porque el detalle todavía está cargando; al volver, el detalle ya
+    tiene contenido y durante el fundido se ve encimado sobre el listado.
+  - Definió en `AppNavHost` un fade sin superposición, el mismo para avanzar,
+    volver y el gesto predictivo: la pantalla que se va se desvanece en 300 ms y
+    la nueva aparece en 400 ms. Dura lo mismo que antes, 700 ms.
+- **Decisión:** se aplica a toda la app y no sólo al detalle, para que todas las
+  pantallas entren y salgan igual.

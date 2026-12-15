@@ -157,6 +157,9 @@ Un error de negocio con código propio se suma a `AppError` cuando aparece el pr
 - Si un ViewModel necesita argumentos de la ruta, los recibe ya resueltos en el
   constructor; el módulo de Koin los saca del `SavedStateHandle`. Así el
   ViewModel no depende de la navegación y se testea sin Android.
+- Las transiciones se definen una sola vez, en `AppNavHost`: un fade sin
+  superposición (sale una pantalla y después entra la otra), igual al avanzar y
+  al volver, con o sin el gesto predictivo. Ningún destino las cambia.
 
 ## Inyección de dependencias (Koin)
 
