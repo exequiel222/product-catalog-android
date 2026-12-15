@@ -1,0 +1,42 @@
+package dev.exequiel.catalog.feature.catalog.presentation.productdetail
+
+import androidx.lifecycle.viewModelScope
+import dev.exequiel.catalog.core.domain.DataResult
+import dev.exequiel.catalog.core.presentation.MviViewModel
+import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductUseCase
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/**
+ * Recibe el id ya resuelto (el módulo de Koin lo saca de la ruta), así el ViewModel
+ * no depende de la navegación y se testea sin Android.
+ */
+class ProductDetailViewModel(
+    private val productId: Int,
+    private val getProduct: GetProductUseCase,
+) : MviViewModel<ProductDetailState, ProductDetailIntent, ProductDetailEffect>(ProductDetailState()) {
+
+    private var loadJob: Job? = null
+
+    init {
+        loadProduct()
+    }
+
+    override fun onIntent(intent: ProductDetailIntent) {
+        when (intent) {
+            ProductDetailIntent.BackClicked -> sendEffect(ProductDetailEffect.GoBack)
+            ProductDetailIntent.RetryClicked -> loadProduct()
+        }
+    }
+
+    private fun loadProduct() {
+        loadJob?.cancel()
+        setState { loadStarted() }
+        loadJob = viewModelScope.launch {
+            when (val result = getProduct(productId)) {
+                is DataResult.Success -> setState { productLoaded(result.data) }
+                is DataResult.Failure -> setState { loadFailed(result.error) }
+            }
+        }
+    }
+}

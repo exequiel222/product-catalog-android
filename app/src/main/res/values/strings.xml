@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Product Catalog</string>
-    <string name="test_screen_message">Proyecto base funcionando</string>
 
     <!-- Acciones comunes -->
     <string name="action_back">Volver</string>
@@ -16,4 +15,15 @@
     <string name="error_not_found">No encontramos lo que buscabas.</string>
     <string name="error_server">El servidor tuvo un problema. Intentá de nuevo en unos minutos.</string>
     <string name="error_unknown">Algo salió mal. Intentá de nuevo.</string>
+
+    <!-- Catálogo -->
+    <string name="catalog_title">Catálogo</string>
+    <string name="catalog_search_placeholder">Buscar productos</string>
+    <string name="catalog_category_all">Todas</string>
+    <string name="catalog_empty_message">Todavía no hay productos.</string>
+    <string name="catalog_no_results_message">Ningún producto coincide con tu búsqueda.</string>
+    <string name="catalog_clear_filters">Limpiar filtros</string>
+
+    <!-- Detalle de producto -->
+    <string name="product_detail_title">Detalle</string>
 </resources>
