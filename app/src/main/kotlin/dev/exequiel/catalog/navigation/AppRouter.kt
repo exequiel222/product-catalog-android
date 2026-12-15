@@ -3,14 +3,23 @@ package dev.exequiel.catalog.navigation
 import androidx.navigation.NavHostController
 import dev.exequiel.catalog.feature.cart.navigation.CartDestination
 import dev.exequiel.catalog.feature.cart.navigation.CartRouter
+import dev.exequiel.catalog.feature.catalog.navigation.CatalogDestination
 import dev.exequiel.catalog.feature.catalog.navigation.CatalogRouter
 import dev.exequiel.catalog.feature.catalog.navigation.ProductDetailDestination
+import dev.exequiel.catalog.feature.splash.navigation.SplashDestination
+import dev.exequiel.catalog.feature.splash.navigation.SplashRouter
 
 /**
  * El único que conoce todos los destinos: implementa el router de cada feature.
  * Cuando se sume una feature, se agrega su interfaz acá.
  */
-class AppRouter(private val navController: NavHostController) : CatalogRouter, CartRouter {
+class AppRouter(private val navController: NavHostController) : SplashRouter, CatalogRouter, CartRouter {
+
+    override fun openCatalog() {
+        navController.navigate(CatalogDestination) {
+            popUpTo<SplashDestination> { inclusive = true }
+        }
+    }
 
     // launchSingleTop: un doble toque no apila dos veces la misma pantalla.
     override fun openProductDetail(productId: Int) {

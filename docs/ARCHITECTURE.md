@@ -49,8 +49,10 @@ navigation/         AppRouter y AppNavHost: los únicos que conocen todas las fe
 database/           AppDatabase (Room): registra las entidades y los DAOs de cada feature
 ```
 
-Una feature puede no tener pantallas: `exchangerate` sólo tiene `domain`, `data`
-y `di`, y la usa el catálogo a través de su dominio.
+Una feature tiene sólo las capas que usa: `exchangerate` no tiene pantallas
+(sólo `domain`, `data` y `di`) y la usa el catálogo a través de su dominio;
+`splash` es sólo una pantalla, sin ViewModel, porque no tiene estado ni acciones
+del usuario: su `XRoute` espera y llama al router.
 
 ## Reglas de dependencia
 

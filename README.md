@@ -21,6 +21,10 @@ App Android de catálogo de productos con carrito de compras, sobre la
   muestra los mismos precios que el listado.
 - Estados de pantalla: carga, error con reintento y lista vacía.
 
+- Presentación al abrir la app con el logo de Conexa, en modo claro y oscuro:
+  el splash del sistema muestra el isotipo y sigue una pantalla con el logo
+  completo, el challenge y el autor, con los mismos colores.
+
 ## Stack
 
 | Tema | Elección |
@@ -78,6 +82,11 @@ Los tests del DAO del carrito corren contra Room en un dispositivo o emulador:
 - [x] Carrito + persistencia
 - [x] Tests unitarios (bases, catálogo, cotización, carrito) e instrumentados (DAO)
 - [ ] CI
+
+## Marca
+
+El logo y los colores de [Conexa](https://conexa.ai) se usan sólo en la
+presentación de este challenge; son de Conexa.
 
 ## Uso de IA
 

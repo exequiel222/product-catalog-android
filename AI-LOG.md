@@ -209,3 +209,27 @@ Herramienta: Claude Code (Claude Opus 5.5).
   desde el listado, dos toques seguidos al + suman dos, totales correctos, restar
   la última unidad saca el producto, el carrito sobrevive a cerrar la app, vaciar
   pide confirmación, y abrir el carrito no vuelve a pedir el catálogo.
+
+## 2026-12-15 · Presentación con la marca de Conexa
+
+- **Pedido:** un splash con el logo de Conexa y el nombre del autor, en modo
+  claro y oscuro.
+- **Qué hizo la IA:**
+  - Tomó el logo (un SVG de un solo color) y los colores de marca de conexa.ai, y
+    los pasó a vectores y recursos de Android.
+  - Splash del sistema (Android 12+) con el isotipo, y una pantalla en Compose con
+    el logo completo, un filete con el degradé de la marca, «Challenge técnico ·
+    Android» y el nombre. Dura 1,5 s y sale de la pila: «Volver» desde el
+    catálogo cierra la app.
+  - Claro y oscuro salen de recursos con variante `night`: el splash del sistema
+    y la pantalla de Compose usan los mismos colores, y el paso de uno a otro no
+    se nota.
+- **Decisiones:**
+  - El degradé cian → violeta de la marca va como filete y no como color de
+    texto: sobre blanco tiene un contraste de alrededor de 2:1.
+  - La pantalla no tiene ViewModel: no tiene estado ni acciones del usuario, sólo
+    una espera.
+- **Verificación:** compila sin warnings y pasan los 80 tests. En el teléfono, en
+  claro y en oscuro: el splash del sistema con el isotipo, la presentación con
+  los mismos colores y el catálogo después; «Volver» desde el catálogo cierra la
+  app.

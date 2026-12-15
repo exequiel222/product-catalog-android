@@ -19,6 +19,11 @@
     <string name="error_server">El servidor tuvo un problema. Intentá de nuevo en unos minutos.</string>
     <string name="error_unknown">Algo salió mal. Intentá de nuevo.</string>
 
+    <!-- Presentación -->
+    <string name="splash_logo_description">Conexa</string>
+    <string name="splash_challenge">Challenge técnico · Android</string>
+    <string name="splash_author">Julio Exequiel Zeballos</string>
+
     <!-- Catálogo -->
     <string name="catalog_title">Catálogo</string>
     <string name="catalog_search_placeholder">Buscar productos</string>

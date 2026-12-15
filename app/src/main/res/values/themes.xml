@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ProductCatalog" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- La base cambia con el modo oscuro (values-night); el tema de la app agrega el splash. -->
+    <style name="Base.Theme.ProductCatalog" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Antes de Android 12 no hay splash del sistema: el fondo de la ventana ya es el de la presentación. -->
+    <style name="Theme.ProductCatalog" parent="Base.Theme.ProductCatalog">
+        <item name="android:windowBackground">@color/splash_background</item>
+    </style>
 </resources>

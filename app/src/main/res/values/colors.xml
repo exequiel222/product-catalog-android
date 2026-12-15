@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores de marca de Conexa: los usan el splash del sistema y la presentación. -->
+    <color name="conexa_navy">#FF1E212D</color>
+    <color name="conexa_cyan">#FF00CBF5</color>
+    <color name="conexa_purple">#FFC076FF</color>
+
+    <!-- Splash en modo claro; el oscuro está en values-night. -->
+    <color name="splash_background">#FFFFFFFF</color>
+    <color name="splash_logo">@color/conexa_navy</color>
+</resources>
