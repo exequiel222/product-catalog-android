@@ -28,7 +28,7 @@ import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
 import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.dataOrNull
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
 import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
 import dev.exequiel.catalog.feature.cart.presentation.cart.component.CartItemRow
 import dev.exequiel.catalog.feature.cart.presentation.cart.component.CartSummary
@@ -85,7 +85,7 @@ fun CartScreen(
 }
 
 @Composable
-private fun CartItemList(cart: Cart, onIntent: (CartIntent) -> Unit, modifier: Modifier = Modifier) {
+private fun CartItemList(cart: CartModel, onIntent: (CartIntent) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),

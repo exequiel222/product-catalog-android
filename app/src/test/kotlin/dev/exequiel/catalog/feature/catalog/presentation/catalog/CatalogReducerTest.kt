@@ -2,7 +2,7 @@ package dev.exequiel.catalog.feature.catalog.presentation.catalog
 
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilter
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilterModel
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,7 +32,7 @@ class CatalogReducerTest {
     fun `query and category change the filter without touching each other`() {
         val state = loaded.categorySelected(ProductSamples.electronics).queryChanged("drive")
 
-        assertEquals(ProductFilter(query = "drive", category = ProductSamples.electronics), state.filter)
+        assertEquals(ProductFilterModel(query = "drive", category = ProductSamples.electronics), state.filter)
         assertEquals(listOf(ProductSamples.hardDrive), state.visibleProducts)
     }
 
@@ -40,7 +40,7 @@ class CatalogReducerTest {
     fun `clearing the filters shows everything again`() {
         val state = loaded.queryChanged("drive").filtersCleared()
 
-        assertEquals(ProductFilter(), state.filter)
+        assertEquals(ProductFilterModel(), state.filter)
         assertEquals(ProductSamples.all, state.visibleProducts)
     }
 

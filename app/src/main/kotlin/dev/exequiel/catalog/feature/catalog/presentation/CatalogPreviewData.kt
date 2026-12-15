@@ -1,35 +1,35 @@
 package dev.exequiel.catalog.feature.catalog.presentation
 
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 
 /** Datos de ejemplo para las previews de Compose. */
 internal object CatalogPreviewData {
     val products = listOf(
-        Product(
+        ProductModel(
             id = 1,
             title = "Mochila urbana con compartimento para notebook",
             description = "Mochila resistente al agua con espacio para una notebook de 15 pulgadas.",
-            price = Money.of(181_967.25, Currency.ARS),
-            category = Category("men's clothing"),
+            price = MoneyModel.of(181_967.25, CurrencyModel.ARS),
+            category = CategoryModel("men's clothing"),
             imageUrl = "",
         ),
-        Product(
+        ProductModel(
             id = 2,
             title = "Anillo de plata",
             description = "Anillo de plata 925 con terminación pulida.",
-            price = Money.of(18_188.45, Currency.ARS),
-            category = Category("jewelery"),
+            price = MoneyModel.of(18_188.45, CurrencyModel.ARS),
+            category = CategoryModel("jewelery"),
             imageUrl = "",
         ),
-        Product(
+        ProductModel(
             id = 3,
             title = "Monitor 27\" QHD",
             description = "Monitor de 27 pulgadas, resolución 2560 x 1440 y 75 Hz.",
-            price = Money.of(1_653_345.0, Currency.ARS),
-            category = Category("electronics"),
+            price = MoneyModel.of(1_653_345.0, CurrencyModel.ARS),
+            category = CategoryModel("electronics"),
             imageUrl = "",
         ),
     )

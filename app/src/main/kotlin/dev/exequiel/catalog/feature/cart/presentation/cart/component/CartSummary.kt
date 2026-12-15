@@ -19,12 +19,12 @@ import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
 import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
 
 /** La barra de abajo: cuántas unidades hay y cuánto suman. */
 @Composable
-fun CartSummary(cart: Cart, modifier: Modifier = Modifier) {
+fun CartSummary(cart: CartModel, modifier: Modifier = Modifier) {
     Surface(modifier = modifier.fillMaxWidth(), tonalElevation = 3.dp) {
         Row(
             modifier = Modifier

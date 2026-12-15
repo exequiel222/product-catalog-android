@@ -1,7 +1,7 @@
 package dev.exequiel.catalog.feature.catalog.domain.usecase
 
 import dev.exequiel.catalog.core.domain.BaseUseCase
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import dev.exequiel.catalog.feature.catalog.domain.repository.ProductRepository
 import dev.exequiel.catalog.feature.exchangerate.domain.repository.ExchangeRateRepository
 import kotlinx.coroutines.async
@@ -11,9 +11,9 @@ import kotlinx.coroutines.coroutineScope
 class GetProductsUseCase(
     private val productRepository: ProductRepository,
     private val exchangeRateRepository: ExchangeRateRepository,
-) : BaseUseCase<Unit, List<Product>>() {
+) : BaseUseCase<Unit, List<ProductModel>>() {
 
-    override suspend fun execute(params: Unit): List<Product> = coroutineScope {
+    override suspend fun execute(params: Unit): List<ProductModel> = coroutineScope {
         // Se piden en paralelo; si uno falla, se cancela el otro.
         val products = async { productRepository.getProducts() }
         val usdToArs = async { exchangeRateRepository.getUsdToArsRate() }

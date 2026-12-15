@@ -3,8 +3,8 @@ package dev.exequiel.catalog.feature.catalog.domain.usecase
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.DataResult
 import dev.exequiel.catalog.core.domain.invoke
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
 import dev.exequiel.catalog.feature.catalog.testing.ProductSamples
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
@@ -25,9 +25,9 @@ class GetProductsUseCaseTest {
         val prices = (result as DataResult.Success).data.map { it.price }
         assertEquals(
             listOf(
-                Money(99_900_000, Currency.ARS),
-                Money(1_099_000, Currency.ARS),
-                Money(6_400_000, Currency.ARS),
+                MoneyModel(99_900_000, CurrencyModel.ARS),
+                MoneyModel(1_099_000, CurrencyModel.ARS),
+                MoneyModel(6_400_000, CurrencyModel.ARS),
             ),
             prices,
         )
@@ -53,6 +53,6 @@ class GetProductsUseCaseTest {
 
         val product = (getProduct(ProductSamples.ring.id) as DataResult.Success).data
 
-        assertEquals(Money(1_099_000, Currency.ARS), product.price)
+        assertEquals(MoneyModel(1_099_000, CurrencyModel.ARS), product.price)
     }
 }

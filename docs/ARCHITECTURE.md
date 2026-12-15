@@ -23,7 +23,7 @@ es la referencia: para crear una nueva, copiá su forma.
 
 ```
 core/
-├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (Money, Currency)
+├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (MoneyModel, CurrencyModel)
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
 ├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects,
 │                 BaseQuantityStepper, formato de importes, theme/
@@ -84,7 +84,7 @@ presentation ──▶ domain ◀── data
 Los modelos son inmutables: las transiciones devuelven una copia. No hay un
 modelo de UI aparte salvo que una pantalla necesite una forma muy distinta.
 
-Los importes son `Money` (centavos + moneda), nunca `Double`. Sumar monedas
+Los importes son `MoneyModel` (centavos + moneda), nunca `Double`. Sumar monedas
 distintas o convertir con la cotización equivocada falla con `require`: es un
 error de programación, no del usuario.
 
@@ -163,16 +163,16 @@ Los módulos se registran en `ProductCatalogApplication`.
 | Archivos | un tipo público por archivo, con su nombre. Excepciones: `XContract`, `XReducer`, `XMappers`, `XNavigation` | |
 | Paquetes | minúscula y en singular | `model`, `usecase`, `component` |
 | Booleanos | `is` / `has` / `can` | `isActive`, `hasNoResults` |
-| Ausencia | nullable con el nombre de lo que espera | `selectedCategory: Category?` |
+| Ausencia | nullable con el nombre de lo que espera | `selectedCategory: CategoryModel?` |
 | Colecciones | plural | `products` |
-| Base de la arquitectura | prefijo `Base`, sólo en `core`: clases abstractas que una feature extiende y composables que arma con ellas (incluidas sus previews). No lo llevan los tipos que circulan (`DataResult`, `AppError`, `ContentState`), los modelos (`Money`), las funciones (`safeCall`) ni el tema | `BaseUseCase`, `BaseMviViewModel`, `BaseContentStateLayout` |
+| Base de la arquitectura | prefijo `Base`, sólo en `core`: clases abstractas que una feature extiende y composables que arma con ellas (incluidas sus previews). No lo llevan los tipos que circulan (`DataResult`, `AppError`, `ContentState`), los modelos (`MoneyModel`), las funciones (`safeCall`) ni el tema | `BaseUseCase`, `BaseMviViewModel`, `BaseContentStateLayout` |
 | Prohibidos | prefijo `I`, `Mock` en código real, `Manager` / `Helper` / `Utils`, abreviaturas | |
 
 **Por capa**
 
 | Elemento | Patrón | Ejemplo |
 |---|---|---|
-| Modelo de dominio | sustantivo sin sufijo | `Product`, `Money` |
+| Modelo de dominio | `XModel`: todo lo que está en un paquete `model`, también los de `core` | `ProductModel`, `MoneyModel` |
 | DTO / entidad / DAO / API | `XDto`, `XEntity`, `XDao`, `XApi` | `ProductDto`, `ProductApi` |
 | Mapper | `toDomain()`, `toEntity()`, `toDto()` en `XMappers.kt` | `ProductDto.toDomain()` |
 | Repositorio | `XRepository` / `XRepositoryImpl` | `ProductRepositoryImpl` |

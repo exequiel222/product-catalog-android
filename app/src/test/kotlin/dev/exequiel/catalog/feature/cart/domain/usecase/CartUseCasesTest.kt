@@ -4,8 +4,8 @@ import app.cash.turbine.test
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.DataResult
 import dev.exequiel.catalog.core.domain.invoke
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
-import dev.exequiel.catalog.feature.cart.domain.model.CartItem
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
+import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
 import dev.exequiel.catalog.feature.cart.testing.FakeCartRepository
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import dev.exequiel.catalog.feature.catalog.testing.FakeProductRepository
@@ -61,11 +61,11 @@ class CartUseCasesTest {
         cartRepository.quantities.value = mapOf(ring.id to 2)
 
         observeCart().test {
-            assertEquals(DataResult.Success(Cart(listOf(CartItem(ring.inArs(), 2)))), awaitItem())
+            assertEquals(DataResult.Success(CartModel(listOf(CartItemModel(ring.inArs(), 2)))), awaitItem())
 
             AddToCartUseCase(cartRepository)(ring.id)
 
-            assertEquals(DataResult.Success(Cart(listOf(CartItem(ring.inArs(), 3)))), awaitItem())
+            assertEquals(DataResult.Success(CartModel(listOf(CartItemModel(ring.inArs(), 3)))), awaitItem())
         }
     }
 

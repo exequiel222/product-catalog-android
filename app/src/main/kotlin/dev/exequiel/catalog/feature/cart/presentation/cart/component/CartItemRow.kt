@@ -30,12 +30,12 @@ import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.BaseQuantityStepper
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
-import dev.exequiel.catalog.feature.cart.domain.model.CartItem
+import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
 import dev.exequiel.catalog.feature.cart.presentation.CartPreviewData
 
 @Composable
 fun CartItemRow(
-    item: CartItem,
+    item: CartItemModel,
     onAddClick: () -> Unit,
     onRemoveClick: () -> Unit,
     onDeleteClick: () -> Unit,

@@ -1,37 +1,37 @@
 package dev.exequiel.catalog.feature.catalog.testing
 
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import dev.exequiel.catalog.feature.exchangerate.testing.FakeExchangeRateRepository
 
 /** Productos como los trae el repositorio: con el precio en dólares. */
 object ProductSamples {
-    val electronics = Category("electronics")
-    val jewelery = Category("jewelery")
+    val electronics = CategoryModel("electronics")
+    val jewelery = CategoryModel("jewelery")
 
-    val monitor = Product(
+    val monitor = ProductModel(
         id = 1,
         title = "Samsung Monitor",
         description = "27 inch monitor",
-        price = Money(99900, Currency.USD),
+        price = MoneyModel(99900, CurrencyModel.USD),
         category = electronics,
         imageUrl = "https://example.com/monitor.png",
     )
-    val ring = Product(
+    val ring = ProductModel(
         id = 2,
         title = "Silver Ring",
         description = "925 silver ring",
-        price = Money(1099, Currency.USD),
+        price = MoneyModel(1099, CurrencyModel.USD),
         category = jewelery,
         imageUrl = "https://example.com/ring.png",
     )
-    val hardDrive = Product(
+    val hardDrive = ProductModel(
         id = 3,
         title = "WD External Hard Drive",
         description = "2TB USB 3.0",
-        price = Money(6400, Currency.USD),
+        price = MoneyModel(6400, CurrencyModel.USD),
         category = electronics,
         imageUrl = "https://example.com/drive.png",
     )
@@ -40,4 +40,4 @@ object ProductSamples {
 }
 
 /** El producto como lo devuelven los casos de uso: en pesos, con la cotización del fake. */
-fun Product.inArs(): Product = convertedWith(FakeExchangeRateRepository.USD_TO_ARS)
+fun ProductModel.inArs(): ProductModel = convertedWith(FakeExchangeRateRepository.USD_TO_ARS)

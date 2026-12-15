@@ -3,9 +3,9 @@ package dev.exequiel.catalog.feature.exchangerate.data
 import dev.exequiel.catalog.core.data.network.createRetrofit
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.AppException
-import dev.exequiel.catalog.core.domain.model.Currency
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
 import dev.exequiel.catalog.feature.exchangerate.data.remote.ExchangeRateApi
-import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRate
+import dev.exequiel.catalog.feature.exchangerate.domain.model.ExchangeRateModel
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -39,7 +39,7 @@ class ExchangeRateRepositoryImplTest {
         server.enqueue(okResponse())
 
         assertEquals(
-            ExchangeRate(from = Currency.USD, to = Currency.ARS, rate = BigDecimal.valueOf(1655.5)),
+            ExchangeRateModel(from = CurrencyModel.USD, to = CurrencyModel.ARS, rate = BigDecimal.valueOf(1655.5)),
             repository.getUsdToArsRate(),
         )
     }

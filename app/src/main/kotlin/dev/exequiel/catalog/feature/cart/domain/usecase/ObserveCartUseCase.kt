@@ -3,7 +3,7 @@ package dev.exequiel.catalog.feature.cart.domain.usecase
 import dev.exequiel.catalog.core.domain.BaseFlowUseCase
 import dev.exequiel.catalog.core.domain.getOrThrow
 import dev.exequiel.catalog.core.domain.invoke
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
 import dev.exequiel.catalog.feature.cart.domain.repository.CartRepository
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import kotlinx.coroutines.flow.Flow
@@ -21,10 +21,10 @@ import kotlinx.coroutines.flow.map
 class ObserveCartUseCase(
     private val getProducts: GetProductsUseCase,
     private val cartRepository: CartRepository,
-) : BaseFlowUseCase<Unit, Cart>() {
+) : BaseFlowUseCase<Unit, CartModel>() {
 
-    override fun execute(params: Unit): Flow<Cart> = flow {
+    override fun execute(params: Unit): Flow<CartModel> = flow {
         val products = getProducts().getOrThrow()
-        emitAll(cartRepository.observeQuantities().map { quantities -> Cart.of(products, quantities) })
+        emitAll(cartRepository.observeQuantities().map { quantities -> CartModel.of(products, quantities) })
     }
 }

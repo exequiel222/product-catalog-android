@@ -1,7 +1,7 @@
 package dev.exequiel.catalog.feature.catalog.presentation.component
 
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 
 /** La API manda las categorías en minúscula («electronics»); se muestran con mayúscula inicial. */
-val Category.displayName: String
+val CategoryModel.displayName: String
     get() = name.replaceFirstChar { it.uppercaseChar() }

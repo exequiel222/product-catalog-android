@@ -2,10 +2,10 @@ package dev.exequiel.catalog.feature.cart.presentation.cart
 
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
 
 data class CartState(
-    val cart: ContentState<Cart> = ContentState.Loading,
+    val cart: ContentState<CartModel> = ContentState.Loading,
     /** El diálogo de «¿Vaciar el carrito?» está abierto. */
     val isClearConfirmationVisible: Boolean = false,
 ) {

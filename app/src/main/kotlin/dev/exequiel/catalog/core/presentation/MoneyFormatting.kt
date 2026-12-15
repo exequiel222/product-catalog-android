@@ -1,7 +1,7 @@
 package dev.exequiel.catalog.core.presentation
 
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -14,7 +14,7 @@ import java.util.Locale
  * Los separadores son fijos y no salen del locale del sistema: así el resultado no
  * cambia según la versión de Android ni el idioma del teléfono.
  */
-fun Money.toDisplayText(): String {
+fun MoneyModel.toDisplayText(): String {
     val symbols = DecimalFormatSymbols(Locale.ROOT).apply {
         groupingSeparator = '.'
         decimalSeparator = ','
@@ -24,8 +24,8 @@ fun Money.toDisplayText(): String {
     return "${currency.symbol} $amount"
 }
 
-private val Currency.symbol: String
+private val CurrencyModel.symbol: String
     get() = when (this) {
-        Currency.ARS -> "$"
-        Currency.USD -> "US$"
+        CurrencyModel.ARS -> "$"
+        CurrencyModel.USD -> "US$"
     }

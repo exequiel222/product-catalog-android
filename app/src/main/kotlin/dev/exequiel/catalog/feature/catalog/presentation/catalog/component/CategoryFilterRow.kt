@@ -12,16 +12,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.catalog.presentation.component.displayName
 
 /** «Todas» más una opción por categoría. Se elige una sola a la vez. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryFilterRow(
-    categories: List<Category>,
-    selectedCategory: Category?,
-    onCategorySelect: (Category?) -> Unit,
+    categories: List<CategoryModel>,
+    selectedCategory: CategoryModel?,
+    onCategorySelect: (CategoryModel?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyRow(

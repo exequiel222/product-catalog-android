@@ -1,11 +1,11 @@
 package dev.exequiel.catalog.feature.cart.domain.model
 
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 
 /** El carrito con sus productos completos, listo para mostrar y sumar. */
-data class Cart(val items: List<CartItem>) {
+data class CartModel(val items: List<CartItemModel>) {
 
     val isEmpty: Boolean get() = items.isEmpty()
 
@@ -13,8 +13,8 @@ data class Cart(val items: List<CartItem>) {
     val totalQuantity: Int get() = items.sumOf { it.quantity }
 
     /** La suma de los subtotales. Vacío es cero pesos, la moneda en la que se muestra todo. */
-    val total: Money
-        get() = items.map { it.subtotal }.reduceOrNull(Money::plus) ?: Money.zero(Currency.ARS)
+    val total: MoneyModel
+        get() = items.map { it.subtotal }.reduceOrNull(MoneyModel::plus) ?: MoneyModel.zero(CurrencyModel.ARS)
 
     companion object {
         /**
@@ -22,7 +22,7 @@ data class Cart(val items: List<CartItem>) {
          * (por id de producto). Respeta el orden del catálogo, y un id que ya no
          * está en el catálogo se ignora.
          */
-        fun of(products: List<Product>, quantities: Map<Int, Int>): Cart =
-            Cart(products.mapNotNull { product -> quantities[product.id]?.let { CartItem(product, it) } })
+        fun of(products: List<ProductModel>, quantities: Map<Int, Int>): CartModel =
+            CartModel(products.mapNotNull { product -> quantities[product.id]?.let { CartItemModel(product, it) } })
     }
 }

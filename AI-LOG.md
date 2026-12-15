@@ -233,3 +233,12 @@ Herramienta: Claude Code (Claude Opus 5.5).
   claro y en oscuro: el splash del sistema con el isotipo, la presentación con
   los mismos colores y el catálogo después; «Volver» desde el catálogo cierra la
   app.
+
+## 2026-12-15 · Sufijo `Model` para los modelos de dominio
+
+- **Pedido:** que los modelos (como `Category`) lleven el sufijo `Model`.
+- **Qué hizo la IA:** lo aplicó a todo lo que está en un paquete `model`, también
+  en `core` para que la regla sea pareja: `CategoryModel`, `ProductModel`,
+  `ProductFilterModel`, `CartModel`, `CartItemModel`, `ExchangeRateModel`,
+  `MoneyModel` y `CurrencyModel`, con sus archivos y sus tests. Actualizó la
+  política de nombres, que pedía sustantivos sin sufijo.

@@ -1,34 +1,34 @@
 package dev.exequiel.catalog.feature.cart.presentation
 
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
-import dev.exequiel.catalog.feature.cart.domain.model.CartItem
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
+import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 
 /** Datos de ejemplo para las previews de Compose. */
 internal object CartPreviewData {
-    val cart = Cart(
+    val cart = CartModel(
         listOf(
-            CartItem(
-                product = Product(
+            CartItemModel(
+                product = ProductModel(
                     id = 1,
                     title = "Mochila urbana con compartimento para notebook",
                     description = "",
-                    price = Money.of(181_967.25, Currency.ARS),
-                    category = Category("men's clothing"),
+                    price = MoneyModel.of(181_967.25, CurrencyModel.ARS),
+                    category = CategoryModel("men's clothing"),
                     imageUrl = "",
                 ),
                 quantity = 1,
             ),
-            CartItem(
-                product = Product(
+            CartItemModel(
+                product = ProductModel(
                     id = 2,
                     title = "Anillo de plata",
                     description = "",
-                    price = Money.of(18_188.45, Currency.ARS),
-                    category = Category("jewelery"),
+                    price = MoneyModel.of(18_188.45, CurrencyModel.ARS),
+                    category = CategoryModel("jewelery"),
                     imageUrl = "",
                 ),
                 quantity = 3,

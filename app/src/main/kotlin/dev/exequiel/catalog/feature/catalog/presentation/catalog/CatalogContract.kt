@@ -3,24 +3,24 @@ package dev.exequiel.catalog.feature.catalog.presentation.catalog
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
 import dev.exequiel.catalog.core.presentation.dataOrNull
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
-import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilter
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilterModel
 import dev.exequiel.catalog.feature.catalog.domain.model.categories
 
 data class CatalogState(
-    val products: ContentState<List<Product>> = ContentState.Loading,
-    val filter: ProductFilter = ProductFilter(),
+    val products: ContentState<List<ProductModel>> = ContentState.Loading,
+    val filter: ProductFilterModel = ProductFilterModel(),
     /** Unidades en el carrito por id de producto. */
     val cartQuantities: Map<Int, Int> = emptyMap(),
 ) {
-    private val loadedProducts: List<Product> get() = products.dataOrNull.orEmpty()
+    private val loadedProducts: List<ProductModel> get() = products.dataOrNull.orEmpty()
 
     /** Las categorías para filtrar: las de los productos cargados. */
-    val categories: List<Category> get() = loadedProducts.categories()
+    val categories: List<CategoryModel> get() = loadedProducts.categories()
 
     /** Los productos que pasan el filtro. */
-    val visibleProducts: List<Product> get() = filter.apply(loadedProducts)
+    val visibleProducts: List<ProductModel> get() = filter.apply(loadedProducts)
 
     /** Hay productos, pero ninguno coincide con el filtro. */
     val hasNoResults: Boolean get() = loadedProducts.isNotEmpty() && visibleProducts.isEmpty()
@@ -36,7 +36,7 @@ sealed interface CatalogIntent {
     data class QueryChanged(val query: String) : CatalogIntent
 
     /** `null` es «Todas». */
-    data class CategorySelected(val category: Category?) : CatalogIntent
+    data class CategorySelected(val category: CategoryModel?) : CatalogIntent
 
     data object ClearFiltersClicked : CatalogIntent
 

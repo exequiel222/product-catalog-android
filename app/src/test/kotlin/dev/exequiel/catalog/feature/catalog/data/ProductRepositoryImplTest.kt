@@ -3,11 +3,11 @@ package dev.exequiel.catalog.feature.catalog.data
 import dev.exequiel.catalog.core.data.network.createRetrofit
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.domain.AppException
-import dev.exequiel.catalog.core.domain.model.Currency
-import dev.exequiel.catalog.core.domain.model.Money
+import dev.exequiel.catalog.core.domain.model.CurrencyModel
+import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
-import dev.exequiel.catalog.feature.catalog.domain.model.Category
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -44,12 +44,12 @@ class ProductRepositoryImplTest {
 
         assertEquals(
             listOf(
-                Product(
+                ProductModel(
                     id = 1,
                     title = "Backpack",
                     description = "Fits a 15 inch laptop",
-                    price = Money(10995, Currency.USD),
-                    category = Category("men's clothing"),
+                    price = MoneyModel(10995, CurrencyModel.USD),
+                    category = CategoryModel("men's clothing"),
                     imageUrl = "https://example.com/1.png",
                 ),
             ),

@@ -34,13 +34,13 @@ import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.BaseQuantityStepper
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
-import dev.exequiel.catalog.feature.catalog.domain.model.Product
+import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
 import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductCard(
-    product: Product,
+    product: ProductModel,
     quantityInCart: Int,
     onClick: () -> Unit,
     onAddToCartClick: () -> Unit,

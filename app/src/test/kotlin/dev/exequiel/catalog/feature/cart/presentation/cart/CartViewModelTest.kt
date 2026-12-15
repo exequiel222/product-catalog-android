@@ -3,8 +3,8 @@ package dev.exequiel.catalog.feature.cart.presentation.cart
 import app.cash.turbine.test
 import dev.exequiel.catalog.core.domain.AppError
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.feature.cart.domain.model.Cart
-import dev.exequiel.catalog.feature.cart.domain.model.CartItem
+import dev.exequiel.catalog.feature.cart.domain.model.CartModel
+import dev.exequiel.catalog.feature.cart.domain.model.CartItemModel
 import dev.exequiel.catalog.feature.cart.domain.usecase.AddToCartUseCase
 import dev.exequiel.catalog.feature.cart.domain.usecase.ClearCartUseCase
 import dev.exequiel.catalog.feature.cart.domain.usecase.DeleteCartItemUseCase
@@ -48,7 +48,7 @@ class CartViewModelTest {
         clearCart = ClearCartUseCase(cartRepository),
     )
 
-    private fun cartOf(vararg items: CartItem) = ContentState.Content(Cart(items.toList()))
+    private fun cartOf(vararg items: CartItemModel) = ContentState.Content(CartModel(items.toList()))
 
     @Test
     fun `starts loading and then shows the cart in pesos`() = runTest {
@@ -57,7 +57,7 @@ class CartViewModelTest {
 
         advanceUntilIdle()
 
-        assertEquals(cartOf(CartItem(ring.inArs(), 2)), viewModel.state.value.cart)
+        assertEquals(cartOf(CartItemModel(ring.inArs(), 2)), viewModel.state.value.cart)
         assertTrue(viewModel.state.value.canClear)
     }
 
@@ -83,7 +83,7 @@ class CartViewModelTest {
         viewModel.onIntent(CartIntent.RetryClicked)
         advanceUntilIdle()
 
-        assertEquals(cartOf(CartItem(ring.inArs(), 2)), viewModel.state.value.cart)
+        assertEquals(cartOf(CartItemModel(ring.inArs(), 2)), viewModel.state.value.cart)
     }
 
     @Test
@@ -94,11 +94,11 @@ class CartViewModelTest {
 
         viewModel.onIntent(CartIntent.AddClicked(ring.id))
         advanceUntilIdle()
-        assertEquals(cartOf(CartItem(monitor.inArs(), 1), CartItem(ring.inArs(), 3)), viewModel.state.value.cart)
+        assertEquals(cartOf(CartItemModel(monitor.inArs(), 1), CartItemModel(ring.inArs(), 3)), viewModel.state.value.cart)
 
         viewModel.onIntent(CartIntent.RemoveClicked(monitor.id))
         advanceUntilIdle()
-        assertEquals(cartOf(CartItem(ring.inArs(), 3)), viewModel.state.value.cart)
+        assertEquals(cartOf(CartItemModel(ring.inArs(), 3)), viewModel.state.value.cart)
 
         viewModel.onIntent(CartIntent.DeleteClicked(ring.id))
         advanceUntilIdle()
@@ -116,7 +116,7 @@ class CartViewModelTest {
         viewModel.onIntent(CartIntent.ClearDismissed)
         advanceUntilIdle()
         assertFalse(viewModel.state.value.isClearConfirmationVisible)
-        assertEquals(cartOf(CartItem(ring.inArs(), 2)), viewModel.state.value.cart)
+        assertEquals(cartOf(CartItemModel(ring.inArs(), 2)), viewModel.state.value.cart)
 
         viewModel.onIntent(CartIntent.ClearClicked)
         viewModel.onIntent(CartIntent.ClearConfirmed)
