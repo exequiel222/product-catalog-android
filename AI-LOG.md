@@ -156,3 +156,23 @@ Herramienta: Claude Code (Claude Opus 5.5).
   la conversión, la caché de la cotización y los casos de uso).
   En el teléfono: precios en pesos que coinciden con la venta del día, y un solo
   pedido a DolarApi aunque se abra el detalle.
+
+## 2026-12-15 · Prefijo `Base` para las piezas de la arquitectura
+
+- **Pedido:** identificar a simple vista las clases y componentes que son base de
+  la arquitectura, con el prefijo `Base`.
+- **Qué hizo la IA:**
+  - Propuso una regla para que el prefijo no se extienda a todo `core`: lo llevan
+    las clases abstractas que una feature extiende y los composables con los que
+    arma sus pantallas (incluidas sus previews). Los tipos que circulan
+    (`DataResult`, `AppError`, `ContentState`), los modelos, las funciones y el
+    tema quedan como estaban.
+  - Renombró `BaseUseCase`, `BaseFlowUseCase`, `BaseMviViewModel`,
+    `BaseContentStateLayout` (con `BaseLoadingView`, `BaseMessageView`,
+    `BaseErrorView` y sus previews) y `BaseObserveEffects`, con sus archivos y
+    tests.
+  - Actualizó la política de nombres: `Base` estaba prohibido y pasó a tener su
+    regla.
+- **Corrección en el camino:** al revisar `BaseFlowUseCase` apareció que, si
+  `execute` lanzaba al armar el flujo, la excepción escapaba del `catch`. Ahora
+  `execute` corre adentro del flujo, con un test para ese caso.

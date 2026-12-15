@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.map
  * Un error termina el flujo con un [DataResult.Failure]; para reintentar se vuelve
  * a invocar el caso de uso.
  */
-abstract class FlowUseCase<in P, out R> {
+abstract class BaseFlowUseCase<in P, out R> {
 
     protected abstract fun execute(params: P): Flow<R>
 
@@ -36,4 +36,4 @@ abstract class FlowUseCase<in P, out R> {
 }
 
 /** Permite llamar `observeCart()` en lugar de `observeCart(Unit)`. */
-operator fun <R> FlowUseCase<Unit, R>.invoke(): Flow<DataResult<R>> = invoke(Unit)
+operator fun <R> BaseFlowUseCase<Unit, R>.invoke(): Flow<DataResult<R>> = invoke(Unit)

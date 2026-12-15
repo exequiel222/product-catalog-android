@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  *
  * El estado sólo se modifica desde adentro, con [setState], y cada cambio es atómico.
  */
-abstract class MviViewModel<S : Any, I : Any, E : Any>(initialState: S) : ViewModel() {
+abstract class BaseMviViewModel<S : Any, I : Any, E : Any>(initialState: S) : ViewModel() {
 
     private val _state = MutableStateFlow(initialState)
     val state: StateFlow<S> = _state.asStateFlow()

@@ -9,7 +9,7 @@ import kotlinx.coroutines.CancellationException
  * siempre recibe un [DataResult], nunca una excepción. La cancelación se relanza
  * para no romper la concurrencia estructurada.
  */
-abstract class UseCase<in P, out R> {
+abstract class BaseUseCase<in P, out R> {
 
     protected abstract suspend fun execute(params: P): R
 
@@ -27,4 +27,4 @@ abstract class UseCase<in P, out R> {
 }
 
 /** Permite llamar `getProducts()` en lugar de `getProducts(Unit)`. */
-suspend operator fun <R> UseCase<Unit, R>.invoke(): DataResult<R> = invoke(Unit)
+suspend operator fun <R> BaseUseCase<Unit, R>.invoke(): DataResult<R> = invoke(Unit)

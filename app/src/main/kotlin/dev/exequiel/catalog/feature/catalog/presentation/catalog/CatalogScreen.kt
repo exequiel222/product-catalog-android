@@ -20,7 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.core.presentation.ContentStateLayout
+import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.feature.catalog.domain.model.Product
 import dev.exequiel.catalog.feature.catalog.presentation.CatalogPreviewData
@@ -40,7 +40,7 @@ fun CatalogScreen(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.catalog_title)) }) },
     ) { padding ->
-        ContentStateLayout(
+        BaseContentStateLayout(
             state = state.products,
             onRetry = { onIntent(CatalogIntent.RetryClicked) },
             emptyMessage = stringResource(R.string.catalog_empty_message),

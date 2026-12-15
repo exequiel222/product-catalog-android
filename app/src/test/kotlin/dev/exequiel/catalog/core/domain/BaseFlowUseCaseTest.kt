@@ -9,9 +9,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FlowUseCaseTest {
+class BaseFlowUseCaseTest {
 
-    private class FakeFlowUseCase(private val source: Flow<Int>) : FlowUseCase<Unit, Int>() {
+    private class FakeFlowUseCase(private val source: Flow<Int>) : BaseFlowUseCase<Unit, Int>() {
         override fun execute(params: Unit): Flow<Int> = source
     }
 
@@ -44,7 +44,7 @@ class FlowUseCaseTest {
 
     @Test
     fun `an exception while building the flow is emitted as a Failure`() = runTest {
-        val useCase = object : FlowUseCase<Unit, Int>() {
+        val useCase = object : BaseFlowUseCase<Unit, Int>() {
             override fun execute(params: Unit): Flow<Int> = throw AppException(AppError.NotFound)
         }
 

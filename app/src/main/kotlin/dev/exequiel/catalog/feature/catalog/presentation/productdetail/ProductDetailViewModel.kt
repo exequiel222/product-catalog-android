@@ -2,7 +2,7 @@ package dev.exequiel.catalog.feature.catalog.presentation.productdetail
 
 import androidx.lifecycle.viewModelScope
 import dev.exequiel.catalog.core.domain.DataResult
-import dev.exequiel.catalog.core.presentation.MviViewModel
+import dev.exequiel.catalog.core.presentation.BaseMviViewModel
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 class ProductDetailViewModel(
     private val productId: Int,
     private val getProduct: GetProductUseCase,
-) : MviViewModel<ProductDetailState, ProductDetailIntent, ProductDetailEffect>(ProductDetailState()) {
+) : BaseMviViewModel<ProductDetailState, ProductDetailIntent, ProductDetailEffect>(ProductDetailState()) {
 
     private var loadJob: Job? = null
 

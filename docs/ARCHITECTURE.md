@@ -23,9 +23,9 @@ es la referencia: para crear una nueva, copiá su forma.
 
 ```
 core/
-├─ domain/        AppError, DataResult, UseCase, FlowUseCase, model/ (Money, Currency)
+├─ domain/        AppError, DataResult, BaseUseCase, BaseFlowUseCase, model/ (Money, Currency)
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
-├─ presentation/  MviViewModel, ContentState, ContentStateLayout, ObserveEffects, formato de importes, theme/
+├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects, formato de importes, theme/
 └─ di/            coreModule (el OkHttpClient compartido)
 
 feature/<feature>/
@@ -83,7 +83,7 @@ error de programación, no del usuario.
 ## Flujo de una pantalla
 
 ```
-XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ UseCase ──▶ Repository ──▶ Api / Dao
+XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ XUseCase ──▶ Repository ──▶ Api / Dao
    ▲                               │
    │                               ├── setState { transición del XReducer }
    └──── state: StateFlow ─────────┘
@@ -94,7 +94,7 @@ XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ UseCase ──▶ 
   todo lo que la pantalla muestra, recibe y emite.
 - **`XReducer.kt`**: las transiciones del estado, como funciones puras con nombre.
   El ViewModel nunca hace `copy` directo.
-- **`XViewModel`** extiende `MviViewModel`: decide, llama a casos de uso y aplica
+- **`XViewModel`** extiende `BaseMviViewModel`: decide, llama a casos de uso y aplica
   transiciones. La carga inicial va en el `init`.
 - **`XRoute`**: obtiene el ViewModel, recolecta estado y efectos, y llama al router.
 - **`XScreen`**: UI sin estado (`state` + `onIntent`). Tiene previews.
@@ -112,7 +112,7 @@ XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ UseCase ──▶ 
 1. La capa de datos envuelve cada acceso en `safeCall`, que traduce las
    excepciones técnicas a un `AppError` (`Network`, `Unauthorized`, `NotFound`,
    `Server`, `Unknown`).
-2. `UseCase` y `FlowUseCase` devuelven `DataResult`: el ViewModel nunca recibe
+2. `BaseUseCase` y `BaseFlowUseCase` devuelven `DataResult`: el ViewModel nunca recibe
    una excepción.
 3. La UI muestra `AppError.messageRes()`. El `when` es exhaustivo: sumar un error
    obliga a darle un mensaje.
@@ -156,7 +156,8 @@ Los módulos se registran en `ProductCatalogApplication`.
 | Booleanos | `is` / `has` / `can` | `isActive`, `hasNoResults` |
 | Ausencia | nullable con el nombre de lo que espera | `selectedCategory: Category?` |
 | Colecciones | plural | `products` |
-| Prohibidos | prefijos `I` y `Base`, `Mock` en código real, `Manager` / `Helper` / `Utils`, abreviaturas | |
+| Base de la arquitectura | prefijo `Base`, sólo en `core`: clases abstractas que una feature extiende y composables que arma con ellas (incluidas sus previews). No lo llevan los tipos que circulan (`DataResult`, `AppError`, `ContentState`), los modelos (`Money`), las funciones (`safeCall`) ni el tema | `BaseUseCase`, `BaseMviViewModel`, `BaseContentStateLayout` |
+| Prohibidos | prefijo `I`, `Mock` en código real, `Manager` / `Helper` / `Utils`, abreviaturas | |
 
 **Por capa**
 

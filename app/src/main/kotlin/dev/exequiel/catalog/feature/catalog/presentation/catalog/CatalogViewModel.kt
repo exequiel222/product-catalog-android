@@ -3,14 +3,14 @@ package dev.exequiel.catalog.feature.catalog.presentation.catalog
 import androidx.lifecycle.viewModelScope
 import dev.exequiel.catalog.core.domain.DataResult
 import dev.exequiel.catalog.core.domain.invoke
-import dev.exequiel.catalog.core.presentation.MviViewModel
+import dev.exequiel.catalog.core.presentation.BaseMviViewModel
 import dev.exequiel.catalog.feature.catalog.domain.usecase.GetProductsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class CatalogViewModel(
     private val getProducts: GetProductsUseCase,
-) : MviViewModel<CatalogState, CatalogIntent, CatalogEffect>(CatalogState()) {
+) : BaseMviViewModel<CatalogState, CatalogIntent, CatalogEffect>(CatalogState()) {
 
     private var loadJob: Job? = null
 

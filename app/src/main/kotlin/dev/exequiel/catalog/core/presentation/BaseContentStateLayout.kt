@@ -27,7 +27,7 @@ import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
  * y delega en [content] sólo cuando hay datos.
  */
 @Composable
-fun <T> ContentStateLayout(
+fun <T> BaseContentStateLayout(
     state: ContentState<T>,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -36,22 +36,22 @@ fun <T> ContentStateLayout(
 ) {
     Box(modifier = modifier.fillMaxSize()) {
         when (state) {
-            ContentState.Loading -> LoadingView(Modifier.align(Alignment.Center))
-            ContentState.Empty -> MessageView(emptyMessage, Modifier.align(Alignment.Center))
-            is ContentState.Error -> ErrorView(state.error, onRetry, Modifier.align(Alignment.Center))
+            ContentState.Loading -> BaseLoadingView(Modifier.align(Alignment.Center))
+            ContentState.Empty -> BaseMessageView(emptyMessage, Modifier.align(Alignment.Center))
+            is ContentState.Error -> BaseErrorView(state.error, onRetry, Modifier.align(Alignment.Center))
             is ContentState.Content -> content(state.data)
         }
     }
 }
 
 @Composable
-private fun LoadingView(modifier: Modifier = Modifier) {
+private fun BaseLoadingView(modifier: Modifier = Modifier) {
     val description = stringResource(R.string.content_loading)
     CircularProgressIndicator(modifier = modifier.semantics { contentDescription = description })
 }
 
 @Composable
-private fun MessageView(message: String, modifier: Modifier = Modifier) {
+private fun BaseMessageView(message: String, modifier: Modifier = Modifier) {
     Text(
         text = message,
         style = MaterialTheme.typography.bodyLarge,
@@ -61,7 +61,7 @@ private fun MessageView(message: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ErrorView(error: AppError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+private fun BaseErrorView(error: AppError, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,16 +80,16 @@ private fun ErrorView(error: AppError, onRetry: () -> Unit, modifier: Modifier =
 
 @Preview(showBackground = true)
 @Composable
-private fun ErrorPreview() {
+private fun BaseErrorPreview() {
     CatalogTheme {
-        ContentStateLayout<Unit>(state = ContentState.Error(AppError.Network), onRetry = {}) {}
+        BaseContentStateLayout<Unit>(state = ContentState.Error(AppError.Network), onRetry = {}) {}
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-private fun EmptyPreview() {
+private fun BaseEmptyPreview() {
     CatalogTheme {
-        ContentStateLayout<Unit>(state = ContentState.Empty, onRetry = {}) {}
+        BaseContentStateLayout<Unit>(state = ContentState.Empty, onRetry = {}) {}
     }
 }

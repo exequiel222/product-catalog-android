@@ -3,7 +3,7 @@ package dev.exequiel.catalog.feature.catalog.presentation.catalog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.exequiel.catalog.core.presentation.ObserveEffects
+import dev.exequiel.catalog.core.presentation.BaseObserveEffects
 import dev.exequiel.catalog.feature.catalog.navigation.CatalogRouter
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -15,7 +15,7 @@ fun CatalogRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    ObserveEffects(viewModel.effects) { effect ->
+    BaseObserveEffects(viewModel.effects) { effect ->
         when (effect) {
             is CatalogEffect.OpenProductDetail -> router.openProductDetail(effect.productId)
         }

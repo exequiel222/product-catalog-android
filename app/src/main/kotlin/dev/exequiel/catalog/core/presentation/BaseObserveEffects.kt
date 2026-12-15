@@ -10,11 +10,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Recolecta los efectos de un [MviViewModel] mientras la pantalla está visible.
+ * Recolecta los efectos de un [BaseMviViewModel] mientras la pantalla está visible.
  * Lo que llega con la pantalla en segundo plano espera en el Channel y se entrega al volver.
  */
 @Composable
-fun <E> ObserveEffects(effects: Flow<E>, onEffect: suspend (E) -> Unit) {
+fun <E> BaseObserveEffects(effects: Flow<E>, onEffect: suspend (E) -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnEffect by rememberUpdatedState(onEffect)
     LaunchedEffect(effects, lifecycleOwner) {

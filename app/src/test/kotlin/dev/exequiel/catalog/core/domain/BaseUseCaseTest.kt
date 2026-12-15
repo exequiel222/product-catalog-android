@@ -6,9 +6,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class UseCaseTest {
+class BaseUseCaseTest {
 
-    private class FakeUseCase(private val block: () -> Int) : UseCase<Unit, Int>() {
+    private class FakeUseCase(private val block: () -> Int) : BaseUseCase<Unit, Int>() {
         override suspend fun execute(params: Unit): Int = block()
     }
 

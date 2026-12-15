@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.exequiel.catalog.R
 import dev.exequiel.catalog.core.presentation.ContentState
-import dev.exequiel.catalog.core.presentation.ContentStateLayout
+import dev.exequiel.catalog.core.presentation.BaseContentStateLayout
 import dev.exequiel.catalog.core.presentation.theme.CatalogTheme
 import dev.exequiel.catalog.core.presentation.toDisplayText
 import dev.exequiel.catalog.feature.catalog.domain.model.Product
@@ -59,7 +59,7 @@ fun ProductDetailScreen(
             )
         },
     ) { padding ->
-        ContentStateLayout(
+        BaseContentStateLayout(
             state = state.product,
             onRetry = { onIntent(ProductDetailIntent.RetryClicked) },
             modifier = Modifier.padding(padding),
