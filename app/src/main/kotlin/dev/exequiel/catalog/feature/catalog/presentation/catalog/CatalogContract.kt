@@ -13,6 +13,8 @@ data class CatalogState(
     val filter: ProductFilterModel = ProductFilterModel(),
     /** Unidades en el carrito por id de producto. */
     val cartQuantities: Map<Int, Int> = emptyMap(),
+    /** Se está bajando el listado de nuevo, con el actual a la vista. */
+    val isRefreshing: Boolean = false,
 ) {
     private val loadedProducts: List<ProductModel> get() = products.dataOrNull.orEmpty()
 
@@ -51,6 +53,9 @@ sealed interface CatalogIntent {
     data object MenuClicked : CatalogIntent
 
     data object RetryClicked : CatalogIntent
+
+    /** Deslizó para actualizar: vuelve a pedir el listado. */
+    data object RefreshPulled : CatalogIntent
 }
 
 /** Lo que la pantalla tiene que hacer una sola vez. */

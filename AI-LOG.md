@@ -510,3 +510,32 @@ Herramienta: Claude Code (Claude Opus 5.5).
   - Escribió `codemagic.yaml`: un tag `v*` corre los tests y arma el APK.
   - El keystore lo creó y lo subió a Codemagic el autor: las contraseñas no
     pasan por la IA.
+
+## 2026-12-15 · Vencimiento del listado y deslizar para actualizar
+
+- **Pedido:** el autor notó que el caché del listado, una vez lleno, no volvía a
+  la red hasta cerrar la app. Se eligió sumar un vencimiento y «deslizar para
+  actualizar», y explicarlo en el código o en el README.
+- **Qué hizo la IA:**
+  - El repositorio guarda cuándo bajó el listado (`TimeSource`, como la
+    cotización): menos de 10 minutos sale de memoria, vencido se vuelve a bajar
+    y, si eso falla, usa el guardado. `getProducts(forceRefresh = true)` lo baja
+    siempre, y si falla el error llega a la pantalla.
+  - `GetProductsUseCase` recibe `Params(forceRefresh)`; el catálogo suma
+    `PullToRefreshBox` con `isRefreshing` en el estado: durante el refresco el
+    listado sigue a la vista, y si falla se queda y aparece un mensaje.
+  - Tests del repositorio con `TestTimeSource` (al día, vencido, forzado, y
+    los dos fallos) y del ViewModel (refresco con el listado a la vista y
+    refresco que falla).
+  - La explicación de cada caso quedó en el KDoc del repositorio, y la decisión
+    en el README.
+
+## 2026-12-15 · Sin caché del listado
+
+- **Pedido:** sacar el caché y traer siempre los productos de la API, para no
+  sobrediseñar.
+- **Qué hizo la IA:** el repositorio de productos quedó en una llamada a la API
+  (sin `Mutex`, sin vencimiento ni refresco forzado) y `GetProductsUseCase`
+  volvió a no recibir parámetros. «Deslizar para actualizar» se mantiene y sólo
+  vuelve a pedir el listado. Se sacaron los tests del caché y se sumó uno que
+  comprueba que cada pedido va a la API. La decisión quedó en el README.

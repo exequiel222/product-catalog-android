@@ -8,7 +8,8 @@ App Android de catálogo de productos con carrito de compras, sobre la
 
 - **Listado** con foto, título, precio en pesos argentinos (hasta 2 decimales) y
   controles para sumar y quitar del carrito.
-- **Búsqueda y filtro por categoría** dentro del listado.
+- **Búsqueda y filtro por categoría** dentro del listado, y **deslizar para
+  actualizar**.
 - **Detalle del producto**, desde donde también se agrega al carrito.
 - **Carrito**: sumar, restar y eliminar desde el listado, el detalle o su
   pantalla, que muestra el total de unidades y el importe total. Se puede
@@ -75,7 +76,7 @@ Cobertura con Jacoco; el reporte HTML queda en `app/build/reports/coverage/`:
 ./gradlew createDebugAndroidTestCoverageReport
 ```
 
-Son 111 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
+Son 112 tests unitarios y 7 instrumentados. Juntos cubren el 95 % del código con
 lógica (dominio, datos, ViewModels y reducers). La UI de Compose y la
 navegación no tienen tests.
 
@@ -193,10 +194,14 @@ No se usan librerías de mocks: los tests usan fakes escritos a mano.
    foto salen del catálogo, así el carrito siempre muestra los mismos precios
    que el listado. Room lo expone como `Flow`: un cambio hecho en una pantalla
    se ve en todas.
-8. **El listado se pide una vez por sesión.** Queda en memoria y lo comparten el
-   catálogo y el carrito; un `Mutex` evita dos pedidos simultáneos. La búsqueda y
-   el filtro se aplican sobre lo cargado, y las categorías salen de los
-   productos: una llamada menos y nunca aparece una categoría vacía.
+8. **El listado se pide siempre a la API, sin caché.** Cada pantalla que lo
+   necesita (catálogo, carrito) lo baja de nuevo y ve los productos y precios
+   del momento; en el catálogo se actualiza deslizando hacia abajo
+   (`PullToRefreshBox` de Material). Un caché en memoria ahorraba un pedido al
+   abrir el carrito, pero no se enteraba de los cambios y pedía reglas de
+   vencimiento: para una app de este tamaño no compensa. La búsqueda y el
+   filtro se aplican sobre lo cargado, y las categorías salen de los productos:
+   una llamada menos y nunca aparece una categoría vacía.
 9. **El detalle es una feature propia**, con su endpoint (`products/{id}`), y
    comparte con el catálogo sólo modelos de dominio.
 10. **Koin para la inyección de dependencias.** Es una DSL en Kotlin, sin

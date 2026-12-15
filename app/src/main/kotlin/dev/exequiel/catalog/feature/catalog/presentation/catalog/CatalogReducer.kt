@@ -9,11 +9,19 @@ import dev.exequiel.catalog.feature.catalog.domain.model.ProductFilterModel
 
 // Transiciones del CatalogState. Funciones puras: reciben el estado y devuelven el nuevo.
 
-internal fun CatalogState.loadStarted() = copy(products = ContentState.Loading)
+internal fun CatalogState.loadStarted() = copy(products = ContentState.Loading, isRefreshing = false)
 
 internal fun CatalogState.productsLoaded(products: List<ProductModel>) = copy(products = products.toContentState())
 
 internal fun CatalogState.loadFailed(error: AppError) = copy(products = ContentState.Error(error))
+
+internal fun CatalogState.refreshStarted() = copy(isRefreshing = true)
+
+internal fun CatalogState.productsRefreshed(products: List<ProductModel>) =
+    copy(products = products.toContentState(), isRefreshing = false)
+
+/** El listado que estaba a la vista se queda: el error se avisa aparte, con un mensaje. */
+internal fun CatalogState.refreshFailed() = copy(isRefreshing = false)
 
 internal fun CatalogState.queryChanged(query: String) = copy(filter = filter.copy(query = query))
 

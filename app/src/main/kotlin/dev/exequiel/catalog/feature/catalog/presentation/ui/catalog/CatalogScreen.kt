@@ -16,6 +16,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -107,10 +108,17 @@ fun CatalogScreen(
                     selectedCategory = state.filter.category,
                     onCategorySelect = { onFilterIntent(CatalogIntent.CategorySelected(it)) },
                 )
-                if (state.hasNoResults) {
-                    NoResultsView(onClearFiltersClick = { onFilterIntent(CatalogIntent.ClearFiltersClicked) })
-                } else {
-                    ProductGrid(state = state, gridState = gridState, onIntent = onIntent)
+                // Deslizar hacia abajo con la grilla arriba de todo vuelve a bajar el listado.
+                PullToRefreshBox(
+                    isRefreshing = state.isRefreshing,
+                    onRefresh = { onIntent(CatalogIntent.RefreshPulled) },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    if (state.hasNoResults) {
+                        NoResultsView(onClearFiltersClick = { onFilterIntent(CatalogIntent.ClearFiltersClicked) })
+                    } else {
+                        ProductGrid(state = state, gridState = gridState, onIntent = onIntent)
+                    }
                 }
             }
         }

@@ -8,7 +8,6 @@ import dev.exequiel.catalog.core.domain.model.MoneyModel
 import dev.exequiel.catalog.feature.catalog.data.remote.ProductApi
 import dev.exequiel.catalog.feature.catalog.domain.model.CategoryModel
 import dev.exequiel.catalog.feature.catalog.domain.model.ProductModel
-import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -59,16 +58,16 @@ class ProductRepositoryImplTest {
     }
 
     @Test
-    fun `the list is requested once and a failure is not kept`() = runTest {
-        server.enqueue(MockResponse.Builder().code(503).build())
+    fun `every call downloads the list again`() = runTest {
         server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
+        server.enqueue(MockResponse.Builder().body(OTHER_PRODUCTS_JSON).build())
 
-        assertEquals(AppError.Server(503), errorOf { repository.getProducts() })
         val first = repository.getProducts()
         val second = repository.getProducts()
 
-        assertEquals(first, second)
         assertEquals(2, server.requestCount)
+        assertEquals(MoneyModel(9995, CurrencyModel.USD), second.single().price)
+        assertEquals(MoneyModel(10995, CurrencyModel.USD), first.single().price)
     }
 
     @Test
@@ -99,17 +98,7 @@ class ProductRepositoryImplTest {
               }
             ]
         """.trimIndent()
-    }
 
-    @Test
-    fun `the catalog and the cart asking at once make a single request`() = runTest {
-        server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
-        server.enqueue(MockResponse.Builder().body(PRODUCTS_JSON).build())
-
-        val fromCatalog = async { repository.getProducts() }
-        val fromCart = async { repository.getProducts() }
-
-        assertEquals(fromCatalog.await(), fromCart.await())
-        assertEquals(1, server.requestCount)
+        val OTHER_PRODUCTS_JSON = PRODUCTS_JSON.replace("109.95", "99.95")
     }
 }

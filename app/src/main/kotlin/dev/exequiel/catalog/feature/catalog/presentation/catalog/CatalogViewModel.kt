@@ -39,6 +39,7 @@ class CatalogViewModel(
             CatalogIntent.CartClicked -> sendEffect(CatalogEffect.OpenCart)
             CatalogIntent.MenuClicked -> sendEffect(CatalogEffect.OpenMenu)
             CatalogIntent.RetryClicked -> loadProducts()
+            CatalogIntent.RefreshPulled -> refreshProducts()
         }
     }
 
@@ -50,6 +51,25 @@ class CatalogViewModel(
             when (val result = getProducts()) {
                 is DataResult.Success -> setState { productsLoaded(result.data) }
                 is DataResult.Failure -> setState { loadFailed(result.error) }
+            }
+        }
+    }
+
+    /**
+     * Baja el listado de nuevo sin sacar el actual de la pantalla. Si falla, el
+     * listado queda como estaba y se avisa con un mensaje.
+     */
+    private fun refreshProducts() {
+        if (currentState.isRefreshing) return
+        loadJob?.cancel()
+        setState { refreshStarted() }
+        loadJob = viewModelScope.launch {
+            when (val result = getProducts()) {
+                is DataResult.Success -> setState { productsRefreshed(result.data) }
+                is DataResult.Failure -> {
+                    setState { refreshFailed() }
+                    sendEffect(CatalogEffect.ShowError(result.error))
+                }
             }
         }
     }

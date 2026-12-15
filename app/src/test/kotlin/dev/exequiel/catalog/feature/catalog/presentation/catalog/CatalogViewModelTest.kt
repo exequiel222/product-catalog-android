@@ -20,6 +20,8 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -172,6 +174,38 @@ class CatalogViewModelTest {
         viewModel.onIntent(CatalogIntent.RetryClicked)
         advanceUntilIdle()
 
+        assertEquals(ContentState.Content(productsInArs), viewModel.state.value.products)
+    }
+
+    @Test
+    fun `pulling to refresh downloads the list again and keeps showing it meanwhile`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        val updated = ProductSamples.all.take(1)
+        repository.products = updated
+        repository.responseDelay = 5.seconds
+
+        viewModel.onIntent(CatalogIntent.RefreshPulled)
+        runCurrent()
+        assertTrue(viewModel.state.value.isRefreshing)
+        assertEquals(ContentState.Content(productsInArs), viewModel.state.value.products)
+
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals(ContentState.Content(updated.map { it.inArs() }), viewModel.state.value.products)
+    }
+
+    @Test
+    fun `a refresh that fails keeps the list and shows the error`() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        repository.error = AppError.Network
+
+        viewModel.effects.test {
+            viewModel.onIntent(CatalogIntent.RefreshPulled)
+            assertEquals(CatalogEffect.ShowError(AppError.Network), awaitItem())
+        }
+        assertFalse(viewModel.state.value.isRefreshing)
         assertEquals(ContentState.Content(productsInArs), viewModel.state.value.products)
     }
 
