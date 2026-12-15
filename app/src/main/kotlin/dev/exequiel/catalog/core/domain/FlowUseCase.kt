@@ -1,0 +1,25 @@
+package dev.exequiel.catalog.core.domain
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+/**
+ * Una operación del dominio que se observa: emite cada vez que el dato cambia
+ * (por ejemplo, una tabla de Room).
+ *
+ * Un error termina el flujo con un [DataResult.Failure]; para reintentar se vuelve
+ * a invocar el caso de uso.
+ */
+abstract class FlowUseCase<in P, out R> {
+
+    protected abstract fun execute(params: P): Flow<R>
+
+    operator fun invoke(params: P): Flow<DataResult<R>> =
+        execute(params)
+            .map<R, DataResult<R>> { DataResult.Success(it) }
+            .catch { e -> emit(DataResult.Failure((e as? AppException)?.error ?: AppError.Unknown(e))) }
+}
+
+/** Permite llamar `observeCart()` en lugar de `observeCart(Unit)`. */
+operator fun <R> FlowUseCase<Unit, R>.invoke(): Flow<DataResult<R>> = invoke(Unit)
