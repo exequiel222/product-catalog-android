@@ -26,7 +26,7 @@ core/
 ├─ domain/        AppError, DataResult (getOrThrow), BaseUseCase, BaseFlowUseCase, model/ (MoneyModel, CurrencyModel)
 ├─ data/          safeCall (excepciones → AppError), network/createRetrofit
 ├─ presentation/  BaseMviViewModel, ContentState, BaseContentStateLayout, BaseObserveEffects,
-│                 BaseQuantityStepper, formato de importes, theme/
+│                 BaseQuantityStepper, BaseCartButton, formato de importes, theme/
 └─ di/            coreModule (el OkHttpClient compartido)
 
 feature/<feature>/
@@ -83,7 +83,11 @@ presentation ──▶ domain ◀── data
   Ejemplos: los casos de uso del catálogo usan `ExchangeRateRepository` para
   convertir los precios; el carrito usa `GetProductsUseCase` para armar sus
   ítems con los mismos precios del listado, el listado usa los casos de uso
-  del carrito para sus controles, y el detalle usa `CategoryModel` del catálogo.
+  del carrito para sus controles, y el detalle usa `CategoryModel` del catálogo
+  y los casos de uso del carrito.
+- Un componente que muestran varias features va a `core/presentation` con
+  prefijo `Base` (`BaseCartButton`, `BaseQuantityStepper`): una feature no puede
+  importar la UI de otra.
 - Un caso de uso puede usar otro: adentro de `execute` lo desenvuelve con
   `getOrThrow()`, y si falla el error sigue viaje como `AppException`.
 

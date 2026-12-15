@@ -33,13 +33,15 @@
     <string name="catalog_clear_filters">Limpiar filtros</string>
     <string name="catalog_add_to_cart">Agregar</string>
     <string name="catalog_add_to_cart_description">Agregar %1$s al carrito</string>
-    <plurals name="catalog_cart_description">
+    <plurals name="cart_button_description">
         <item quantity="one">Carrito, %d producto</item>
         <item quantity="other">Carrito, %d productos</item>
     </plurals>
 
     <!-- Detalle de producto -->
     <string name="product_detail_title">Detalle</string>
+    <string name="product_detail_add_to_cart">Agregar al carrito</string>
+    <string name="product_detail_in_cart">En el carrito</string>
 
     <!-- Carrito -->
     <string name="cart_title">Carrito</string>

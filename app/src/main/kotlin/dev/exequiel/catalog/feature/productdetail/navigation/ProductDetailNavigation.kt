@@ -10,6 +10,8 @@ data class ProductDetailDestination(val productId: Int)
 
 /** A dónde puede ir esta feature. La implementa la app. */
 interface ProductDetailRouter {
+    fun openCart()
+
     fun goBack()
 }
 

@@ -27,6 +27,9 @@ val productDetailModule = module {
         ProductDetailViewModel(
             productId = get<SavedStateHandle>().toRoute<ProductDetailDestination>().productId,
             getProductDetail = get(),
+            observeCartQuantities = get(),
+            addToCart = get(),
+            removeFromCart = get(),
         )
     }
 }

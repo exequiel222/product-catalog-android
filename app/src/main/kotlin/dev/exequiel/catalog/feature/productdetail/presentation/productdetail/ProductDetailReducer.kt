@@ -11,3 +11,5 @@ internal fun ProductDetailState.loadStarted() = copy(product = ContentState.Load
 internal fun ProductDetailState.productLoaded(product: ProductDetailModel) = copy(product = ContentState.Content(product))
 
 internal fun ProductDetailState.loadFailed(error: AppError) = copy(product = ContentState.Error(error))
+
+internal fun ProductDetailState.cartQuantitiesChanged(quantities: Map<Int, Int>) = copy(cartQuantities = quantities)

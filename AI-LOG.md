@@ -280,3 +280,22 @@ Herramienta: Claude Code (Claude Opus 5.5).
   mismos campos que los del listado. Compartirlos obligaría al detalle a usar el
   `data` del catálogo, que las reglas no permiten, y ata los dos contratos: si el
   detalle suma el rating, el listado no se entera.
+
+## 2026-12-15 · Carrito desde el detalle
+
+- **Pedido:** poder agregar al carrito desde el detalle y ver ahí el ícono del
+  carrito para entrar.
+- **Qué hizo la IA:**
+  - El ícono con el contador pasó del catálogo a `core` como `BaseCartButton`, y
+    lo usan el listado y el detalle.
+  - El detalle suma una barra abajo: «Agregar al carrito» y, con el producto en
+    el carrito, «En el carrito» con − cantidad +. Usa los mismos casos de uso del
+    carrito que el listado (`ObserveCartQuantities`, `AddToCart`,
+    `RemoveFromCart`) y los errores salen en un snackbar.
+  - `ProductDetailRouter` suma `openCart()`; `AppRouter` ya lo tenía por el
+    catálogo, así que una sola implementación sirve a los dos.
+  - Tests del ViewModel: agregar y quitar, cambios hechos en el carrito, error al
+    guardar y abrir el carrito.
+- **Decisión:** en el detalle el control va en una barra fija abajo y no al lado
+  del precio: es la acción principal de la pantalla y tiene que estar a mano aunque
+  la descripción sea larga.

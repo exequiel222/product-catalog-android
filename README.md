@@ -13,7 +13,7 @@ App Android de catálogo de productos con carrito de compras, sobre la
   dólar oficial (precio de venta) de [DolarApi](https://dolarapi.com), que se pide
   una vez por sesión.
 - Filtro por categoría y búsqueda dentro del listado.
-- Carrito: sumar, restar y eliminar desde el listado o desde su pantalla, que
+- Carrito: sumar, restar y eliminar desde el listado, el detalle o su pantalla, que
   muestra el total de unidades y el importe total. Se puede vaciar, con
   confirmación.
 - Persistencia local del carrito con Room. Se guarda qué producto y cuántas
