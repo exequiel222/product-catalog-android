@@ -1,0 +1,199 @@
+# Arquitectura
+
+Un solo módulo `app`, separado por paquetes. Cada feature tiene tres capas
+(`domain`, `data`, `presentation`) y la presentación sigue un flujo
+unidireccional: la UI manda intenciones, el ViewModel actualiza un estado y emite
+efectos de una sola vez.
+
+La feature [`catalog`](../app/src/main/kotlin/dev/exequiel/catalog/feature/catalog)
+es la referencia: para crear una nueva, copiá su forma.
+
+## Principios
+
+1. **Una sola forma de hacer cada cosa.** Si dos features resuelven lo mismo de
+   maneras distintas, una de las dos está mal.
+2. **Cada regla de negocio tiene un único lugar:** el modelo o el caso de uso.
+3. **Los nombres dicen qué es y qué hace.** Los comentarios explican el *por qué*.
+4. **Si un estado no debería existir, que no compile:** tipos sellados y
+   nullables en lugar de combinaciones de booleanos.
+5. **Ninguna capa existe "por si acaso".** Una capa entra cuando tiene una
+   responsabilidad propia.
+
+## Estructura
+
+```
+core/
+├─ domain/        AppError, DataResult, UseCase, FlowUseCase, model/Money
+├─ data/          safeCall (excepciones → AppError), network/
+├─ presentation/  MviViewModel, ContentState, ContentStateLayout, ObserveEffects, theme/
+└─ di/            coreModule
+
+feature/<feature>/
+├─ domain/
+│  ├─ model/        modelos con su lógica (son también los que usa la UI)
+│  ├─ repository/   interfaces
+│  └─ usecase/
+├─ data/
+│  ├─ remote/       XApi, XDto
+│  ├─ local/        XDao, XEntity (sólo si persiste)
+│  ├─ mapper/       XMappers.kt
+│  └─ XRepositoryImpl.kt
+├─ presentation/
+│  ├─ <pantalla>/   XContract, XReducer, XViewModel, XRoute, XScreen, component/
+│  └─ component/    componentes que comparten las pantallas de la feature
+├─ navigation/      XNavigation.kt: destinos, router y registro en el grafo
+└─ di/              xModule
+
+navigation/         AppRouter y AppNavHost: los únicos que conocen todas las features
+```
+
+## Reglas de dependencia
+
+```
+presentation ──▶ domain ◀── data
+```
+
+- `domain` no importa frameworks: ni Compose, ni Retrofit, ni Room, ni `@Serializable`.
+- `data` implementa las interfaces de `domain`. Es la única capa que sabe de
+  dónde vienen los datos.
+- `presentation` usa casos de uso y modelos de dominio; nunca repositorios ni DTOs.
+- Una feature puede usar el `domain` de otra, nunca su `presentation` ni su `data`.
+
+## Qué va dónde
+
+| Si la lógica… | va en |
+|---|---|
+| sólo necesita los datos del propio modelo (invariantes, derivados, transiciones) | el **modelo** |
+| necesita un repositorio, o coordina varios | el **caso de uso** |
+| traduce un evento en un cambio de pantalla | el **reducer** (sin decisiones de negocio) |
+| da formato (precios, fechas) | la **UI** |
+
+Los modelos son inmutables: las transiciones devuelven una copia. No hay un
+modelo de UI aparte salvo que una pantalla necesite una forma muy distinta.
+
+## Flujo de una pantalla
+
+```
+XScreen ──onIntent(XIntent)──▶ XViewModel ──▶ UseCase ──▶ Repository ──▶ Api / Dao
+   ▲                               │
+   │                               ├── setState { transición del XReducer }
+   └──── state: StateFlow ─────────┘
+                                   └── sendEffect(XEffect) ──▶ XRoute ──▶ XRouter
+```
+
+- **`XContract.kt`**: `XState`, `XIntent` y `XEffect`. Abriendo este archivo se ve
+  todo lo que la pantalla muestra, recibe y emite.
+- **`XReducer.kt`**: las transiciones del estado, como funciones puras con nombre.
+  El ViewModel nunca hace `copy` directo.
+- **`XViewModel`** extiende `MviViewModel`: decide, llama a casos de uso y aplica
+  transiciones. La carga inicial va en el `init`.
+- **`XRoute`**: obtiene el ViewModel, recolecta estado y efectos, y llama al router.
+- **`XScreen`**: UI sin estado (`state` + `onIntent`). Tiene previews.
+
+### Estado o efecto
+
+- Si tiene que sobrevivir a una rotación y se cierra con una acción del usuario
+  (diálogo, panel, sheet), es **estado**. Ausencia = `null`:
+  `itemPendingDeletion: Item? = null`, no `showDialog` + `itemId`.
+- Si se dispara una vez y se olvida (navegar, snackbar), es **efecto**.
+- Lo que se calcula a partir del estado es una propiedad del `XState`, no un campo.
+
+## Errores
+
+1. La capa de datos envuelve cada acceso en `safeCall`, que traduce las
+   excepciones técnicas a un `AppError` (`Network`, `Unauthorized`, `NotFound`,
+   `Server`, `Unknown`).
+2. `UseCase` y `FlowUseCase` devuelven `DataResult`: el ViewModel nunca recibe
+   una excepción.
+3. La UI muestra `AppError.messageRes()`. El `when` es exhaustivo: sumar un error
+   obliga a darle un mensaje.
+
+Un error de negocio con código propio se suma a `AppError` cuando aparece el primero.
+
+## Navegación
+
+- Destinos tipados (`@Serializable`), uno por pantalla.
+- Cada feature declara un `XRouter` con los lugares a los que puede ir. Los
+  implementa `AppRouter`, que también evita sacar la última pantalla.
+- El router se usa sólo desde `XRoute`, en respuesta a un efecto. El ViewModel
+  nunca navega.
+- Si un ViewModel necesita argumentos de la ruta, los recibe ya resueltos en el
+  constructor; el módulo de Koin los saca del `SavedStateHandle`. Así el
+  ViewModel no depende de la navegación y se testea sin Android.
+
+## Inyección de dependencias (Koin)
+
+Un módulo por feature, con la DSL de constructores:
+
+- repositorios: `singleOf(::XRepositoryImpl) { bind<XRepository>() }`
+- casos de uso: `factoryOf(::XUseCase)`
+- ViewModels: `viewModelOf(::XViewModel)`, o `viewModel { }` cuando reciben
+  argumentos de la ruta.
+
+Los módulos se registran en `ProductCatalogApplication`.
+
+## Política de nombres
+
+**Generales**
+
+| Qué | Regla | Ejemplo |
+|---|---|---|
+| Idioma | identificadores en inglés; comentarios y KDoc en español | |
+| Archivos | un tipo público por archivo, con su nombre. Excepciones: `XContract`, `XReducer`, `XMappers`, `XNavigation` | |
+| Paquetes | minúscula y en singular | `model`, `usecase`, `component` |
+| Booleanos | `is` / `has` / `can` | `isActive`, `hasNoResults` |
+| Ausencia | nullable con el nombre de lo que espera | `selectedCategory: Category?` |
+| Colecciones | plural | `products` |
+| Prohibidos | prefijos `I` y `Base`, `Mock` en código real, `Manager` / `Helper` / `Utils`, abreviaturas | |
+
+**Por capa**
+
+| Elemento | Patrón | Ejemplo |
+|---|---|---|
+| Modelo de dominio | sustantivo sin sufijo | `Product`, `Money` |
+| DTO / entidad / DAO / API | `XDto`, `XEntity`, `XDao`, `XApi` | `ProductDto`, `ProductApi` |
+| Mapper | `toDomain()`, `toEntity()`, `toDto()` en `XMappers.kt` | `ProductDto.toDomain()` |
+| Repositorio | `XRepository` / `XRepositoryImpl` | `ProductRepositoryImpl` |
+| Métodos del repositorio | `getX` (una vez), `observeX` (`Flow`), `saveX`, `deleteX`, `refreshX` | `getProducts()` |
+| Caso de uso | `VerboSustantivoUseCase`; verbos: Get, Observe, Add, Remove, Update, Delete, Save, Clear | `GetProductsUseCase` |
+| Contrato | `XState`, `XIntent`, `XEffect` | `CatalogState` |
+| Intent | lo que hizo el usuario, en pasado | `RetryClicked`, `QueryChanged` |
+| Effect | orden imperativa; si navega, igual que el método del router | `OpenProductDetail`, `GoBack` |
+| Transición del reducer | evento en pasado | `productsLoaded()`, `filtersCleared()` |
+| ViewModel | `XViewModel` | `CatalogViewModel` |
+| Composable con ViewModel | `XRoute` | `CatalogRoute` |
+| Composable sin estado | `XScreen` | `CatalogScreen` |
+| Componente | sustantivo de UI | `ProductCard` |
+| Lambda de evento | `onXClick`, `onXChange`, `onXSelect` | `onProductClick` |
+| Preview | `XPreview`, privada | `CatalogScreenPreview` |
+| Destino | `XDestination` | `ProductDetailDestination(productId)` |
+| Router | `XRouter`, con métodos `openX()` y `goBack()` | `CatalogRouter` |
+| Registro en el grafo | `NavGraphBuilder.xDestinations(router)` | `catalogDestinations` |
+| Módulo de Koin | `xModule` | `catalogModule` |
+| Strings | `feature_elemento`; los compartidos, `action_x`, `error_x`, `content_x` | `catalog_search_placeholder` |
+| Test | `XTest`, con nombres en backticks como oraciones | `` `retrying after a failure loads the product` `` |
+| Fake de test | `FakeX` | `FakeProductRepository` |
+
+Una acción se puede seguir de punta a punta con el buscador del IDE:
+`onProductClick` → `ProductClicked` → `OpenProductDetail` → `openProductDetail()`.
+
+## Checklist para una feature nueva
+
+1. `domain/model`, con tests de su lógica.
+2. `domain/repository` (interfaz) y `domain/usecase`.
+3. `data`: `XApi`, `XDto` (y `XEntity` + `XDao` si persiste), `XMappers` y `XRepositoryImpl`.
+4. `presentation/<pantalla>`: `XContract` → `XReducer` → `XViewModel` → `XScreen` (con preview) → `XRoute`.
+5. `navigation`: destinos, `XRouter` y `xDestinations`. Implementar el router en
+   `AppRouter` y registrar la feature en `AppNavHost`.
+6. `di`: `xModule`, registrado en `ProductCatalogApplication`.
+7. Tests: reducer, ViewModel (con fakes) y repositorio (MockWebServer o Room en memoria).
+
+## Lo que no se usa, a propósito
+
+| No | Por qué |
+|---|---|
+| Multimódulo y convention plugins | para una app de este tamaño alcanza con paquetes |
+| `DataSource` entre el repositorio y la API | el repositorio ya combina fuentes |
+| Inyección de dispatchers | Retrofit y Room ya son seguros desde el hilo principal |
+| Librerías de mocks | los fakes son más claros y no se atan a la implementación |
+| Bus de eventos entre features | los datos compartidos se observan desde el repositorio |

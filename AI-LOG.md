@@ -84,3 +84,48 @@ Herramienta: Claude Code (Claude Opus 5.5).
   - Room con su plugin de Gradle, para exportar el esquema en `app/schemas`.
 - **Verificación:** `assembleDebug` compila sin warnings, y KSP funciona con el
   Kotlin integrado de AGP 9.
+
+## 2026-12-14 · Arquitectura (segunda vuelta) y feature de catálogo
+
+- **Pedido:** analizar el arquetipo de features de un proyecto anterior del
+  autor, proponer mejoras punto por punto con una política de nombres explícita,
+  e implementarlas con las clases base y una feature de ejemplo.
+- **Análisis de la IA (resumido):** el arquetipo organizaba bien cada feature
+  (intenciones, ViewModel, presenter, router y módulo de DI propios), pero el
+  estado era un `MutableState` público, las fallas no tenían tipo (el error de
+  red nunca llegaba a la pantalla), había capas que sólo reenviaban llamadas, el
+  ViewModel navegaba y las pantallas grandes no escalaban.
+- **Decisiones humanas:**
+  - El modelo que usa la UI es el objeto de dominio, y lleva su lógica
+    (invariantes, derivados, transiciones). No hay un modelo de UI aparte.
+  - El arquetipo tiene que ser agnóstico al problema, escalable y
+    autodocumentado, sin sobreingeniería.
+- **Qué hizo la IA:**
+  - Bases en `core/`: `AppError` + `safeCall` (excepciones → error tipado en un
+    solo lugar), `DataResult`, `UseCase`, `FlowUseCase`, `Money`, `MviViewModel`
+    (`StateFlow` privado, `update {}` atómico, efectos por `Channel`),
+    `ContentState`, `ContentStateLayout` y `ObserveEffects`.
+  - Feature `catalog` con dos pantallas: listado (búsqueda, filtro por categoría,
+    carga, vacío, error con reintento y "sin resultados") y detalle del producto.
+    Navegación tipada con un `CatalogRouter` que implementa `AppRouter`.
+  - `docs/ARCHITECTURE.md` con las reglas, la política de nombres y el checklist
+    para crear features.
+  - Tests de las bases, del dominio, del reducer, de los dos ViewModels (con un
+    repositorio falso, sin librerías de mocks) y del repositorio con MockWebServer.
+- **Decisiones de la IA, a revisar:**
+  - El `Presenter` del arquetipo pasa a ser un archivo `XReducer.kt` con
+    funciones puras, y las intenciones se nombran en pasado (`RetryClicked`).
+  - El ViewModel del detalle recibe el id ya resuelto, no el `SavedStateHandle`:
+    así se testea sin Android. El módulo de Koin lo saca de la ruta.
+  - Las categorías salen de los productos cargados en lugar de pedirse aparte:
+    una llamada menos y nunca aparece una categoría vacía.
+  - El precio usa separadores fijos (`$ 1.234,56`) para no depender del locale.
+- **Verificación:** `assembleDebug testDebugUnitTest` compila a la primera, sin
+  warnings, y pasan los 42 tests. En un teléfono físico funcionan el listado con
+  imágenes, la búsqueda, el filtro por categoría, «sin resultados» con «Limpiar
+  filtros», el detalle (Koin le pasa el id de la ruta) y volver con la flecha y
+  con el gesto del sistema, conservando el filtro. El log no muestra errores.
+- **Corrección tras probar en el teléfono:** el teclado tapaba el mensaje de
+  «sin resultados» y su botón (se sumó `imePadding`), y la tecla «Buscar» no
+  hacía nada (ahora cierra el teclado: el filtro ya se aplica mientras se
+  escribe).

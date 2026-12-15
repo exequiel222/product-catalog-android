@@ -3,8 +3,9 @@
 App Android de catálogo de productos con carrito de compras, sobre la
 [FakeStore API](https://fakestoreapi.com/).
 
-> 🚧 **En construcción.** Por ahora el repo tiene el proyecto base vacío; las
-> features se suman por etapas (ver [Estado](#estado)).
+> 🚧 **En construcción.** Ya están la arquitectura y el catálogo (listado,
+> búsqueda, filtro por categoría y detalle); el carrito se suma en la próxima
+> etapa (ver [Estado](#estado)).
 
 ## Funcionalidades previstas
 
@@ -30,22 +31,39 @@ App Android de catálogo de productos con carrito de compras, sobre la
 | Build | Gradle 9.9 · AGP 9.5 (Kotlin integrado) · version catalog |
 | SDK | minSdk 26 · compileSdk 37.2 · targetSdk 37 · JDK 17 |
 
+## Arquitectura
+
+Un solo módulo, separado por paquetes: `core/` con las bases y `feature/<nombre>/`
+con tres capas (`domain`, `data`, `presentation`). La presentación sigue un flujo
+unidireccional:
+
+```
+Screen ──Intent──▶ ViewModel ──▶ UseCase ──▶ Repository ──▶ API
+   ▲                  │
+   └──── State ───────┤
+                      └── Effect ──▶ Route ──▶ Router (navegación)
+```
+
+Las reglas, qué va en cada capa, la política de nombres y el checklist para crear
+una feature están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Cómo correrlo
 
 Requisitos: JDK 17 y Android SDK 37.
 
 ```bash
 ./gradlew assembleDebug
+./gradlew testDebugUnitTest
 ```
 
 ## Estado
 
 - [x] Proyecto base (Compose, tema claro/oscuro con color dinámico, pantalla de prueba)
 - [x] Dependencias del stack
-- [ ] Arquitectura por features y capas
-- [ ] Listado + filtros + búsqueda
+- [x] Arquitectura por features y capas (bases en `core/`)
+- [x] Listado + filtros + búsqueda, y detalle del producto
 - [ ] Carrito + persistencia
-- [ ] Tests y CI
+- [ ] Tests (bases, catálogo) y CI
 
 ## Uso de IA
 
